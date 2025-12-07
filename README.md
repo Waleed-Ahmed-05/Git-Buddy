@@ -1,1 +1,1 @@
-# Git-Buddy-Dream-Tool-For-Lazy-Devs
+# Git-Buddy: Dream Tool For Lazy Devs
