@@ -6,6 +6,7 @@ using namespace std;
 int main()
 {
     string Choice;
+
     while(true)
     {
         Menus::Main_Menu();
@@ -20,7 +21,7 @@ int main()
         }
         else if (Choice == "2")
         {
-            //break;
+            break;
         }
         else
         {
