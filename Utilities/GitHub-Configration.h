@@ -1,3 +1,4 @@
+#pragma once
 #include "Libraries.h"
 #include "Add-on.h"
 #include "Command-Hub.h"

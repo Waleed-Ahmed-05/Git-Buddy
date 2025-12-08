@@ -1,10 +1,13 @@
 #include "Utilities/Menus.h"
 #include "Utilities/GitHub-Configration.h"
 #include "Utilities/Add-on.h"
+#include "Utilities/Git-Helper.h"
 
 using namespace std;
 int main()
 {
+    GitHelper::Ensure_Git_Installation();
+    
     string Choice;
     while(true)
     {
