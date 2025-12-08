@@ -1,64 +1,70 @@
+#pragma once
 #include "Libraries.h"
 
 class Git
 {
+    private:
+        
+        static void Execute(const string& command)
+        {
+            system(command.c_str());
+        }
     public:
 
         static void Initialize()
         {
-            system("git init");
+            Execute("git init");
         }
 
         static void Branch()
         {
-            system("git branch -m main");
+            Execute("git branch -m main");
         }
 
-        static void Username(string User_Data)
+        static void Username(std::string User_Data)
         {
-            string Command = "git config --local user.name" + User_Data; 
-            system(Command.c_str());
+            // We construct the string directly inside the function call
+            Execute("git config --local user.name \"" + User_Data + "\"");
         }
 
-        static void Email(string User_Data)
+        static void Email(std::string User_Data)
         {
-            string Command = "git config --local user.email" + User_Data; 
-            system(Command.c_str());
+            Execute("git config --local user.email \"" + User_Data + "\"");
         }
 
-        static void Repository_Connection(string Username, string Repository, string Token)
+        static void Repository_Connection(std::string Username, std::string Repository, std::string Token)
         {
-            string Command;
+            std::string RemoteURL;
 
-            if(Token == "none")
+            if(Token == "none" || Token == "")
             {
-                Command = "git remote add origin https://github.com/" + Username + "/" + Repository + ".git";
+                RemoteURL = "https://github.com/" + Username + "/" + Repository + ".git";
             }
             else
             {
-                Command = "git remote add origin https://"+ Token +"@github.com/" + Username + "/" + Repository + ".git";
+                RemoteURL = "https://" + Token + "@github.com/" + Username + "/" + Repository + ".git";
             }
 
-            system(Command.c_str());
+            Execute("git remote add origin " + RemoteURL);
         }
 
         static void Add_All()
         {
-            system("git add .");
+            Execute("git add .");
         }
 
         static void Commit()
         {
-            system("git commit -m \"Pushed via Git-Buddy\"");
+            Execute("git commit -m \"Pushed via Git-Buddy\"");
         }
 
         static void Push()
         {
-            system("git push -u origin main");
+            Execute("git push -u origin main");
         }
 
         static void Pull()
         {
-            system("git pull origin main");
+            Execute("git pull origin main");
         }
 };
