@@ -38,7 +38,7 @@ class Git
         {
             if(Token == "none" || Token == "")
             {
-                Command("git remote add orign https://github.com/" + Username + "/" + Repository + ".git");
+                Command("git remote add origin https://github.com/" + Username + "/" + Repository + ".git");
             }
             else
             {
