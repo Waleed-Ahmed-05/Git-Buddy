@@ -36,8 +36,6 @@ class Git
 
         static void Repository_Connection(string Username, string Repository, string Token)
         {
-            string RemoteURL;
-
             if(Token == "none" || Token == "")
             {
                 Command("git remote add orign https://github.com/" + Username + "/" + Repository + ".git");
