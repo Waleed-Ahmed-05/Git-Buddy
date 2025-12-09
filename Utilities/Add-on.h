@@ -27,5 +27,4 @@ class Add_on
                 cout << "\nFailed to establish a network conection.\n";
             }
         }
-
 };

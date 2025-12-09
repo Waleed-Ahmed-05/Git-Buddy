@@ -2,9 +2,18 @@
 
 #include "Libraries.h"
 
-class GitHelper
+class Git_Installer
 {
     public:
+
+        static void Ensure_Git_Installation()
+        {
+            if(!Check_Git_Installation())
+            {
+                Install_Git();
+            }
+        }
+
         static bool Check_Git_Installation()
         {
             int Result = system("git --version >nul 2>&1");
@@ -30,14 +39,6 @@ class GitHelper
                 cout << "\nFailed to install Git. Please install it manually from https://git-scm.com\n";
                 system("pause");
                 exit(1);
-            }
-        }
-
-        static void Ensure_Git_Installation()
-        {
-            if(!Check_Git_Installation())
-            {
-                Install_Git();
             }
         }
 };
