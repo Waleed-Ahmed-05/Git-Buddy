@@ -29,8 +29,7 @@ class Git_Installer
 
             if(Result == 0)
             {
-                cout << "\nGit has been successfully installed.\n";
-                cout << "Please restart the program to continue.\n";
+                cout << "\nGit has been successfully installed.\nPlease restart the program to continue.\n";
                 system("pause");
                 exit(0);
             }
