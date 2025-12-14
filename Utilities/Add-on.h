@@ -8,7 +8,7 @@ class Add_on
 
         static void Invalid()
         {
-            cout << "\n! ! ! Invalid Input ! ! !\n";
+            cout << "! ! ! Invalid Input ! ! !";
         }
 
         static void Margin()

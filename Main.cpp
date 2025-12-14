@@ -13,7 +13,6 @@ int main()
 
     Git_Installer::Ensure_Git_Installation();
     
-
     while(1)
     {
         Settings::Create_Default_OR_Update_Current(Setting);
@@ -21,12 +20,16 @@ int main()
         Menus::Main_Menu();
         cin >> Choice;
 
+        Add_on::Margin();
+
         if(Choice == "1")
         {
             while(1)
             {
                 Menus::Push_And_Pull_Menu();
                 cin >> Choice;
+
+                Add_on::Margin();
 
                 if(Choice == "1")
                 {

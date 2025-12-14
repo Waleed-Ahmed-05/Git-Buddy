@@ -39,8 +39,8 @@ class Menus
         static void View_Settings(vector<int> Setting)
         {
             cout << "Current Settings:\n\n";
-            cout << "Auto Push Delay: " << Setting[0];
-            cout << "Instant Pull Enabled: "; Display_Status(Setting[1]);
+            cout << "1. Auto Push Delay: " << Setting[0];
+            cout << "\n2. Instant Pull Enabled: "; Display_Status(Setting[1]);
         }
 
         static void Time_Duration(string Type)
