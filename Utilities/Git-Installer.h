@@ -22,8 +22,7 @@ class Git_Installer
 
         static void Install_Git()
         {
-            cout << "\nGit is not installed on your system.\n";
-            cout << "Installing Git using winget...\n\n";
+            cout << "\nGit is not installed on your system. Installing Git using winget...\n\n";
 
             int Result = system("winget install --id Git.Git -e --source winget");
 
@@ -31,7 +30,7 @@ class Git_Installer
             {
                 cout << "\nGit has been successfully installed.\nPlease restart the program to continue.\n";
                 system("pause");
-                exit(0);
+                // exit(0);
             }
             else
             {

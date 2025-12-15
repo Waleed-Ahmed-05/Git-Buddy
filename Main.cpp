@@ -8,17 +8,16 @@
 
 int main()
 {
-    vector<int> Setting(2, -1);
+    vector<int> Setting(3, -1);
     string Choice;
 
     Git_Installer::Ensure_Git_Installation();
     
     while(1)
     {
-        Settings::Create_Default_OR_Update_Current(Setting);
+        Settings::Create_Default_OR_Update_Current_System_Variables(Setting);
 
-        Menus::Main_Menu();
-        cin >> Choice;
+        Menus::Main_Menu(Choice);
 
         Add_on::Margin();
 
@@ -26,14 +25,12 @@ int main()
         {
             while(1)
             {
-                Menus::Push_And_Pull_Menu();
-                cin >> Choice;
+                Menus::Push_Menu(Choice);
 
                 Add_on::Margin();
 
                 if(Choice == "1")
                 {
-                    Automate::Push();
                     break;
                 }
                 else if(Choice == "2")
@@ -56,8 +53,85 @@ int main()
         }
         else if(Choice == "3")
         {
-            Menus::View_Settings(Setting);
-            Add_on::Margin();
+            while(1)
+            {
+                Menus::View_Settings(Setting, Choice);
+
+                Add_on::Margin();
+
+                if(Choice == "Y" || Choice == "y")
+                {
+                    while(1)
+                    {
+                        Menus::Edit_Settings(Choice);
+
+                        Add_on::Margin();
+
+                        if(Choice == "1")
+                        {
+
+                            while(1)
+                            {
+                                Menus::Push_Menu(Choice);
+
+                                Add_on::Margin();
+
+                                if(Choice == "1")
+                                {
+                                    Setting[0] = 1;
+                                }
+                                else if(Choice == "2")
+                                {
+                                    Menus::Time_Duration(Choice, Setting);
+
+                                    Add_on::Margin();
+                                }
+                                else if(Choice == "3")
+                                {
+                                    break;
+                                }
+                                else
+                                {
+                                    Add_on::Invalid();
+                                    Add_on::Margin();
+                                }
+                            }
+                        }
+                        else if(Choice == "2")
+                        {
+                            Setting[2] = 1;
+                        }
+                        else if(Choice == "3")
+                        {
+                            Setting[0] = 0;
+                        }
+                        else if(Choice == "4")
+                        {
+                            Setting[2] = 0;
+                        }
+                        else if(Choice == "5")
+                        {
+                            break;
+                        }
+                        else
+                        {
+                            Add_on::Invalid();
+                            Add_on::Margin();
+                        }   
+                    }
+                    
+                    Settings::Update_Settings_File(Setting);
+                }
+                else if(Choice == "N" || Choice == "n")
+                {
+                    break;
+                }
+                else
+                {
+                    Add_on::Invalid();
+                    Add_on::Margin();
+                }
+            }
         }
         else if (Choice == "4")
         {

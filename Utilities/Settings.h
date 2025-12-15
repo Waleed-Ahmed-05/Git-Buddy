@@ -6,7 +6,7 @@ class Settings
 {
     public:
 
-        static void Create_Default_OR_Update_Current(vector<int>& Setting)
+        static void Create_Default_OR_Update_Current_System_Variables(vector<int>& Setting)
         {
             ifstream Read_From_File("Settings.txt");
 
@@ -15,13 +15,15 @@ class Settings
             {
                 ofstream Create_File("Settings.txt");
 
-                Create_File << "Auto Push Delay: " << 5 << endl;
+                Create_File << "Auto Push Enabled: " << 0 << endl;
+                Create_File << "Auto Push Delay Time: " << 5 << endl;
                 Create_File << "Instant Pull Enabled: " << 0 << endl;
 
                 Create_File.close();
 
-                Setting[0] = 5;
-                Setting[1] = 1;
+                Setting[0] = 0;
+                Setting[1] = 5;
+                Setting[2] = 0;
             }
             // This updates settings by reading settings file.
             else
@@ -40,5 +42,16 @@ class Settings
             }
 
             Read_From_File.close();
+        }
+
+        static void Update_Settings_File(vector<int> Setting)
+        {
+            ofstream Override_File("Settings.txt");
+
+            Override_File << "Auto Push Enabled: " << Setting[0] << endl;
+            Override_File << "Auto Push Delay Time: " << Setting[1] << endl;
+            Override_File << "Instant Pull Enabled: " << Setting[2] << endl;
+
+            Override_File.close();
         }
 };
