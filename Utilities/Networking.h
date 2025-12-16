@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Libraries.h"
+#include "Command-Hub.h"
 
 class Network
 {
@@ -8,14 +9,6 @@ class Network
 		
 		static bool Ping_Network_Connection()
 		{
-			bool Status = 0;
-			int Ping = system("ping www.google.com -n 1 > nul");
-			
-			if (Ping == 0)
-			{
-				Status = 1;
-			}
-
-			return Status;
+			return Git::Ping_Network();
 		}
-}
+};
