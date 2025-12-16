@@ -10,9 +10,10 @@ class Menus
         {
             cout << "\nWhat do you wanna do?\n\n";
             cout << "1. Setup Auto-Push\n";
-            cout << "2. Setup Github\n";
-            cout << "3. Settings\n";
-            cout << "4. Exit\n\n";
+            cout << "2. Setup Auto-Pull\n";
+            cout << "3. Setup Github\n";
+            cout << "4. Settings\n";
+            cout << "5. Exit\n\n";
             cout << "Enter your choice: ";
             cin >> Choice;
         }
