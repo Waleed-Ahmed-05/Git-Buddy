@@ -21,6 +21,14 @@ int main()
         {
             Automate::Sync(Setting[1], Setting);
         }
+        else if (Setting[0] == 1)
+        {
+            Automate::Push(Setting[1], Setting);
+        }
+        else if (Setting[2] == 1)
+        {
+            Automate::Pull(Setting);
+        }
 
         Menus::Main_Menu(Choice);
 
