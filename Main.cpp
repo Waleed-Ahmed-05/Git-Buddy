@@ -13,6 +13,7 @@ int main()
 
     Git_Installer::Ensure_Git_Installation();
 
+    
     while (1)
     {
         Settings::Create_Default_OR_Update_Current_System_Variables(Setting);
