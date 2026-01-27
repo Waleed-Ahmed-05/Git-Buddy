@@ -1,0 +1,67 @@
+# pragma once
+
+#include "Libraries.h"
+
+class Git
+{
+    private:
+        
+        static void Command(string EXE)
+        {
+            system(EXE.c_str());
+        }
+
+    public:
+
+        static void Initialize()
+        {
+            Command("git init");
+        }
+
+        static void Branch_Default()
+        {
+            Command("git branch -m main");
+        }
+
+        static void Configure_Username(string Username)
+        {
+            Command("git config --local user.name \"" + Username + "\"");
+        }
+
+        static void Configure_Email(string Email)
+        {
+            Command("git config --local user.email \"" + Email + "\"");
+        }
+
+        static void Configure_Repository(string Username, string Repository_Name, string Token)
+        {
+            if(Token == "NONE" || Token == "none")
+            {
+                Command("git remote add origin https://github.com/" + Username + "/" + Repository_Name + ".git");
+            }
+            else
+            {
+                Command("git remote add origin https://" + Token + "@github.com/" + Username + "/" + Repository_Name + ".git");
+            }
+        }
+
+        static void Pull(string Branch)
+        {
+            Command("git pull origin " + Branch);
+        }
+
+        static void Add_All()
+        {
+            Command("git add .");
+        }
+
+        static void Commit(string Message)
+        {
+            Command("git commit -m \"" + Message + "\"");
+        }
+
+        static void Push(string Branch)
+        {
+            Command("git push -u origin " + Branch);
+        }
+};
