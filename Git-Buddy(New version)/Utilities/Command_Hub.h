@@ -65,3 +65,20 @@ class Git
             Command("git push -u origin " + Branch);
         }
 };
+
+class CMD
+{
+    private:
+        
+        static void Command(string EXE)
+        {
+            system(EXE.c_str());
+        }
+
+    public:
+
+        static void Hide_File(string File_Name)
+        {
+            Command("attrib +h " + File_Name);
+        }
+};
