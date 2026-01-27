@@ -50,7 +50,6 @@ class Git
 
         static void Username(string User_Data)
         {
-            // We construct the string directly inside the function call
             Command("git config --local user.name \"" + User_Data + "\"");
         }
 
