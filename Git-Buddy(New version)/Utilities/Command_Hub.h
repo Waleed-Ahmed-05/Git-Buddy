@@ -81,4 +81,9 @@ class CMD
         {
             Command("attrib +h " + File_Name);
         }
+
+        static void UnHide_File(string File_Name)
+        {
+            Command("attrib -h " + File_Name);
+        }
 };
