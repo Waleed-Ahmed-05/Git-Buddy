@@ -1,8 +1,5 @@
 # pragma once
 
-#include "Libraries.h"
-#include "Command_Hub.h"
-
 class Settings
 {
     public:
@@ -37,13 +34,15 @@ class Settings
 
                 Writing_To_Settings_File << "Auto Push Enabled: 0\n"
                                             "Auto Push Delay: 5\n"
-                                            "Instant Pull Enabled: 0\n";
+                                            "Instant Pull Enabled: 0\n"
+                                            "Git Commit Message: Pushed via Git-Buddy\n";
 
                 Writing_To_Settings_File.close();
 
                 GitBuddy_Settings[0] = "0";
                 GitBuddy_Settings[1] = "5";
                 GitBuddy_Settings[2] = "0";
+                GitBuddy_Settings[3] = "Pushed via Git-Buddy";
 
                 CMD::Hide_File("GitBuddy_Settings.txt");
 
@@ -77,7 +76,8 @@ class Settings
 
             Updating_Settings_File << "Auto Push Enabled: " << GitBuddy_Settings[0] << "\n"
                                     << "Auto Push Delay: " << GitBuddy_Settings[1] << "\n"
-                                    << "Instant Pull Enabled: " << GitBuddy_Settings[2] << "\n";
+                                    << "Instant Pull Enabled: " << GitBuddy_Settings[2] << "\n"
+                                    << "Git Commit Message: " << GitBuddy_Settings[3] << "\n";
 
             Updating_Settings_File.close();
 

@@ -1,6 +1,10 @@
+#include "Utilities/Libraries.h"
+#include "Utilities/Command_Hub.h"
 #include "Utilities/Menus_And_Add_ons.h"
-#include "Utilities/Git_Configuration.h"
+#include "Utilities/Installation_And_Configuration.h"
 #include "Utilities/Settings.h"
+
+#include "Automation.h"
 
 int main()
 {
@@ -11,7 +15,9 @@ int main()
     bool Loop = true;
 
     vector<string> Github_Credentials(4);
-    vector<string> GitBuddy_Settings(3);
+    vector<string> GitBuddy_Settings(4);
+
+    Installation::Ensure_Git_Installation();
 
     Settings::Create_GitIgnore_File();
     Settings::Create_Settings_File(GitBuddy_Settings, Loop);
@@ -29,10 +35,26 @@ int main()
 
         if(Choice == "1")
         {
+            if(CMD::Is_Git_Initialized())
+            {
+                Automation::Git_Auto_Sync(GitBuddy_Settings);
+            }
+            else
+            {
+                Add_ons::No_Respsitory_Initialized();
+                Add_ons::Margin();
+            }
+        }
+        else if(Choice == "2" && !CMD::Is_Git_Initialized())
+        {
+            Loop = true;
+
             Configuration::Get_GitHub_Credentials(Github_Credentials, Choice, Loop);
             Configuration::Configure_Github(Github_Credentials);
+
+            Add_ons::Margin();
         }
-        else if(Choice == "2")
+        else if((Choice == "3" && !CMD::Is_Git_Initialized()) || (Choice == "2" && CMD::Is_Git_Initialized()))
         {
             while(1)
             {
@@ -110,6 +132,14 @@ int main()
                         }
                         else if(Choice == "3")
                         {
+                            Menus::Settings_Menu_03(Choice);
+
+                            GitBuddy_Settings[3] = Choice;
+
+                            break;
+                        }
+                        else if(Choice == "4")
+                        {
                             break;
                         }
                         else
@@ -133,7 +163,7 @@ int main()
             
             Settings::Update_Settings_File(GitBuddy_Settings);
         }
-        else if(Choice == "3")
+        else if((Choice == "4" && !CMD::Is_Git_Initialized()) || (Choice == "3" && CMD::Is_Git_Initialized()))
         {
             break;
         }

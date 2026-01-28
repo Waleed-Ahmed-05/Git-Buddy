@@ -1,8 +1,29 @@
 # pragma once
 
-#include "Libraries.h"
-#include "Menus_And_Add_ons.h"
-#include "Command_Hub.h"
+class Installation
+{
+    public:
+
+        static void Ensure_Git_Installation()
+        {
+            if(!CMD::Is_Git_Installed())
+            {
+                cout << "\nGit is not installed on your system. Installing Git using winget...\n\n";
+
+                if(CMD::Install_Git_Via_Winget() == 0)
+                {
+                    cout << "\nGit has been successfully installed.\nPlease restart the program to continue.\n";
+                    CMD::Pause();
+                }
+                else
+                {
+                    cout << "\nFailed to install Git. Please install it manually from https://git-scm.com\n";
+                    CMD::Pause();
+                    exit(1);
+                }
+            }
+        }
+};
 
 class Configuration
 {
@@ -52,14 +73,23 @@ class Configuration
 
         static void Configure_Github(vector<string> Github_Credentials)
         {
-            Git::Initialize();
-            Git::Branch_Default();
-            Git::Configure_Username(Github_Credentials[0]);
-            Git::Configure_Email(Github_Credentials[1]);
-            Git::Configure_Repository(Github_Credentials[0], Github_Credentials[2], Github_Credentials[3]);
-            Git::Pull("main");
-            Git::Add_All();
-            Git::Commit("Pushed via Git-Buddy");
-            Git::Push("main");
+            if(!CMD::Check_Network_Connection())
+            {
+                Git::Initialize();
+                Git::Branch_Default();
+                Git::Configure_Username(Github_Credentials[0]);
+                Git::Configure_Email(Github_Credentials[1]);
+                Git::Configure_Repository(Github_Credentials[0], Github_Credentials[2], Github_Credentials[3]);
+                Git::Pull("main");
+                Git::Add_All();
+                Git::Commit("Pushed via Git-Buddy");
+                Git::Push("main");
+            }
+            else
+            {
+                Add_ons::Margin();
+                Add_ons::Network_Not_Found();
+                Add_ons::Margin();
+            }
         }
 };

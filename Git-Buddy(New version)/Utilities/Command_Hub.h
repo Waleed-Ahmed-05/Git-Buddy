@@ -1,7 +1,5 @@
 # pragma once
 
-#include "Libraries.h"
-
 class Git
 {
     private:
@@ -85,5 +83,30 @@ class CMD
         static void UnHide_File(string File_Name)
         {
             Command("attrib -h " + File_Name);
+        }
+
+        static void Pause()
+        {
+            Command("pause");
+        }
+
+        static bool Check_Network_Connection()
+        {
+            return system("ping www.google.com -n 1 >nul 2>&1");
+        }
+
+        static bool Is_Git_Initialized()
+        {
+            return system("git rev-parse --git-dir >nul 2>&1") == 0;
+        }
+
+        static bool Is_Git_Installed()
+        {
+            return system("git --version >nul 2>&1") == 0;
+        }
+        
+        static int Install_Git_Via_Winget()
+        {
+            return system("winget install --id Git.Git -e --source winget");
         }
 };
