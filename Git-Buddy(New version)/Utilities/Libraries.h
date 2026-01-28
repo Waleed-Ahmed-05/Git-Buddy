@@ -6,5 +6,7 @@
 #include <fstream>
 #include <chrono>
 #include <thread>
+#include <atomic>
+#include <conio.h>
 
 using namespace std;

@@ -19,6 +19,8 @@ int main()
 
     Installation::Ensure_Git_Installation();
 
+    atomic<bool> Termination_Status{true};
+
     Settings::Create_GitIgnore_File();
     Settings::Create_Settings_File(GitBuddy_Settings, Loop);
 
@@ -37,7 +39,12 @@ int main()
         {
             if(CMD::Is_Git_Initialized())
             {
-                Automation::Git_Auto_Sync(GitBuddy_Settings);
+                Termination_Status = true;
+                
+                thread Terminator([&Termination_Status](){Termination::Terminate_Thread(Termination_Status);});
+                Terminator.detach();
+
+                Automation::Git_Auto_Sync(GitBuddy_Settings, Termination_Status, Counter, Choice);
             }
             else
             {

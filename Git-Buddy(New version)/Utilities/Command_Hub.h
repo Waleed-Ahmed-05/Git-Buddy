@@ -62,6 +62,11 @@ class Git
         {
             Command("git push -u origin " + Branch);
         }
+
+        static void Get_Git_Branch()
+        {
+            Command("git branch --show-current > Branch.txt");
+        }
 };
 
 class CMD
@@ -88,6 +93,11 @@ class CMD
         static void Pause()
         {
             Command("pause");
+        }
+
+        static void Remove_File(string File_Name)
+        {
+            Command("del " + File_Name);
         }
 
         static bool Check_Network_Connection()
