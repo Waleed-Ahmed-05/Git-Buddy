@@ -42,44 +42,54 @@ class Automation
 
             while(Termination_Status && (stoi(GitBuddy_Settings[0]) || stoi(GitBuddy_Settings[2])))
             {
-                if(stoi(GitBuddy_Settings[0]) && stoi(GitBuddy_Settings[2]))
+                if(!CMD::Check_Network_Connection())
                 {
-                    Git::Pull(Branch);
-                    Git::Add_All();
-                    Git::Commit(GitBuddy_Settings[3]);
-                    Git::Push(Branch);
-
-                    Chunk_Size = min(30, max(1, (stoi(GitBuddy_Settings[1]) * 60) / 100));
-
-                    for(int i = 0; i < ((stoi(GitBuddy_Settings[1]) * 60) / Chunk_Size) && Termination_Status; i++)
+                    if(stoi(GitBuddy_Settings[0]) && stoi(GitBuddy_Settings[2]))
                     {
-                        this_thread::sleep_for(chrono::seconds(Chunk_Size));
+                        Git::Pull(Branch);
+                        Git::Add_All();
+                        Git::Commit(GitBuddy_Settings[3]);
+                        Git::Push(Branch);
+
+                        Chunk_Size = min(30, max(1, (stoi(GitBuddy_Settings[1]) * 60) / 100));
+
+                        for(int i = 0; i < ((stoi(GitBuddy_Settings[1]) * 60) / Chunk_Size) && Termination_Status; i++)
+                        {
+                            this_thread::sleep_for(chrono::seconds(Chunk_Size));
+                        }
                     }
+                    else if(stoi(GitBuddy_Settings[0]) && !stoi(GitBuddy_Settings[2]))
+                    {
+                        Git::Add_All();
+                        Git::Commit(GitBuddy_Settings[3]);
+                        Git::Push(Branch);
+                        
+                        Chunk_Size = min(30, max(1, (stoi(GitBuddy_Settings[1]) * 60) / 100));
+
+                        for(int i = 0; i < ((stoi(GitBuddy_Settings[1]) * 60) / Chunk_Size) && Termination_Status; i++)
+                        {
+                            this_thread::sleep_for(chrono::seconds(Chunk_Size));
+                        }
+                    }
+                    else if(stoi(GitBuddy_Settings[2]) && !stoi(GitBuddy_Settings[0]))
+                    {
+                        Git::Pull(Branch);
+
+                        for(int i = 0; i < 100 && Termination_Status; i++)
+                        {
+                            this_thread::sleep_for(chrono::seconds(3));
+                        }
+                    }
+
+                    Add_ons::Margin();
                 }
-                else if(stoi(GitBuddy_Settings[0]) && !stoi(GitBuddy_Settings[2]))
+                else
                 {
-                    Git::Add_All();
-                    Git::Commit(GitBuddy_Settings[3]);
-                    Git::Push(Branch);
-                    
-                    Chunk_Size = min(30, max(1, (stoi(GitBuddy_Settings[1]) * 60) / 100));
+                    Add_ons::Network_Not_Found();
+                    Add_ons::Margin();
 
-                    for(int i = 0; i < ((stoi(GitBuddy_Settings[1]) * 60) / Chunk_Size) && Termination_Status; i++)
-                    {
-                        this_thread::sleep_for(chrono::seconds(Chunk_Size));
-                    }
+                    break;
                 }
-                else if(stoi(GitBuddy_Settings[2]) && !stoi(GitBuddy_Settings[0]))
-                {
-                    Git::Pull(Branch);
-
-                    for(int i = 0; i < 100 && Termination_Status; i++)
-                    {
-                        this_thread::sleep_for(chrono::seconds(3));
-                    }
-                }
-
-                Add_ons::Margin();
             }
         }
 };
