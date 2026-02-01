@@ -8,5 +8,7 @@
 #include <thread>
 #include <atomic>
 #include <conio.h>
+#include <sstream>
+#include <algorithm>
 
 using namespace std;

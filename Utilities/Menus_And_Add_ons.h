@@ -62,13 +62,15 @@ class Menus
 
         static void Settings_Sub_Menu_01(string& Choice)
         {
-            cout << "\nEnter your desired delay duration for git pull: ";
+            cout << "\nEnter your desired delay duration for git push: ";
+
             getline(cin, Choice);
         }
 
         static void Settings_Menu_03(string& Choice)
         {
             cout << "\nEnter your desired commit message: ";
+
             getline(cin, Choice);
         }
 };

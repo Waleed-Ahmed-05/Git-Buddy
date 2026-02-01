@@ -109,7 +109,27 @@ int main()
                                         GitBuddy_Settings[0] = "0";
                                     }
 
-                                    Menus::Settings_Sub_Menu_01(Choice);
+                                    while(1)
+                                    {
+                                        Menus::Settings_Sub_Menu_01(Choice);
+
+                                        Choice.erase(remove(Choice.begin(), Choice.end(), ' '), Choice.end());
+
+                                        istringstream Is_Integer(Choice);
+
+                                        Is_Integer >> Counter;
+
+                                        if(!Is_Integer.fail() && Is_Integer.eof())
+                                        {
+                                            break;
+                                        }
+                                        else
+                                        {
+                                            Add_ons::Margin();
+                                            Add_ons::Invalid();
+                                            Add_ons::Margin();
+                                        }
+                                    }
 
                                     GitBuddy_Settings[1] = Choice;
 
