@@ -88,10 +88,18 @@ class Configuration
 
                 CMD::Exclude_GBLocal_Files();
 
-                Git::Pull("main");
-                Git::Add_All();
-                Git::Commit("Pushed via Git-Buddy");
-                Git::Push("main");
+                if(!CMD::Is_Repository_Valid())
+                {
+                    Git::Add_All();
+                    Git::Commit("Pushed via Git-Buddy");
+                    Git::Push("main");
+                }
+                else
+                {
+                    Add_ons::Margin();
+                    Add_ons::No_Respsitory_Initialized();
+                    CMD::Remove_Git_Config_Folder();
+                }
             }
             else
             {

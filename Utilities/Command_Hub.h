@@ -124,4 +124,14 @@ class CMD
         {
             system("echo GitBuddy_Settings.txt >> .git/info/exclude && echo Main.exe >> .git/info/exclude");
         }
+
+        static bool Is_Repository_Valid()
+        {
+            return system("git pull origin main");
+        }
+
+        static void Remove_Git_Config_Folder()
+        {
+            system("rmdir /s /q .git");
+        }
 };
