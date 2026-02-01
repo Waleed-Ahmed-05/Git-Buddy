@@ -84,6 +84,8 @@ class Configuration
                 Git::Add_All();
                 Git::Commit("Pushed via Git-Buddy");
                 Git::Push("main");
+
+                cin.ignore();
             }
             else
             {

@@ -23,8 +23,8 @@ class Menus
                         "3. Exit\n\n"
                         "Enter your choice: ";
             }
-            
-            cin >> Choice;
+
+            getline(cin, Choice);
         }
 
         static void View_Settings(vector<string> GitBuddy_Settings, string& Choice)
@@ -35,7 +35,7 @@ class Menus
                  << "\nGit Commit Message: " << GitBuddy_Settings[3]
                  << "\n\nDo you wanna change current settings?(Y/N): ";
             
-            cin >> Choice;
+            getline(cin, Choice);
         }
 
         static void Settings_Menu(string& Choice)
@@ -47,7 +47,7 @@ class Menus
                     "4. Go back to view settings\n\n"
                     "Enter your choice: ";
 
-            cin >> Choice;
+            getline(cin, Choice);
         }
 
         static void Settings_Menu_01(string& Choice)
@@ -57,19 +57,17 @@ class Menus
                     "2. Enter a new delay duration\n\n"
                     "Enter your choice: ";
 
-            cin >> Choice;
+            getline(cin, Choice);
         }
 
         static void Settings_Sub_Menu_01(string& Choice)
         {
             cout << "\nEnter your desired delay duration for git pull: ";
-            cin >> Choice;
+            getline(cin, Choice);
         }
 
         static void Settings_Menu_03(string& Choice)
         {
-            cin.ignore();
-
             cout << "\nEnter your desired commit message: ";
             getline(cin, Choice);
         }
