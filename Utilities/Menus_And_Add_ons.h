@@ -50,7 +50,7 @@ class Menus
             getline(cin, Choice);
         }
 
-        static void Settings_Menu_01(string& Choice)
+        static void Settings_Menu_01(string& Choice, vector<string> GitBuddy_Settings)
         {
             cout << "\nWhat do you wanna do?\n\n"
                     "1. Continue with default delay duration(Toggle Only)\n"

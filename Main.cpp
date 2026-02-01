@@ -88,9 +88,9 @@ int main()
                                 GitBuddy_Settings[0] = "0";
                             }
                             
-                            while(1)
+                            while(1 && stoi(GitBuddy_Settings[0]))
                             {
-                                Menus::Settings_Menu_01(Choice);
+                                Menus::Settings_Menu_01(Choice, GitBuddy_Settings);
                                 
                                 Add_ons::Margin();
 
@@ -100,15 +100,6 @@ int main()
                                 }
                                 else if(Choice == "2")
                                 {
-                                    if(GitBuddy_Settings[0] == "0")
-                                    {
-                                        GitBuddy_Settings[0] = "1";
-                                    }
-                                    else
-                                    {
-                                        GitBuddy_Settings[0] = "0";
-                                    }
-
                                     while(1)
                                     {
                                         Menus::Settings_Sub_Menu_01(Choice);

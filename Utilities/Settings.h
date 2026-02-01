@@ -13,8 +13,7 @@ class Settings
                 ofstream Writing_To_GitIgnore_File(".gitignore");
 
                 Writing_To_GitIgnore_File << "# Git-Buddy Ignore Files\n\n"
-                                            "GitBuddy_Settings.txt\n"
-                                            "\n"
+                                            "GitBuddy_Settings.txt\n\n"
                                             "# Your Ignore Files\n\n"
                                             "*.exe\n";
 
