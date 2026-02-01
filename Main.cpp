@@ -37,7 +37,7 @@ int main()
 
         if(Choice == "1")
         {
-            if(CMD::Is_Git_Initialized())
+            if(CMD::Is_Git_Initialized() && (stoi(GitBuddy_Settings[0]) || stoi(GitBuddy_Settings[2])))
             {
                 Termination_Status = true;
                 
@@ -45,6 +45,11 @@ int main()
                 Terminator.detach();
 
                 Automation::Git_Auto_Sync(GitBuddy_Settings, Termination_Status, Counter, Choice);
+            }
+            else if(!stoi(GitBuddy_Settings[0]) || stoi(GitBuddy_Settings[2]))
+            {
+                Add_ons::No_Automation_Found();
+                Add_ons::Margin();
             }
             else
             {

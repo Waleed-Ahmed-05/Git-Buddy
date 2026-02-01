@@ -91,11 +91,16 @@ class Add_ons
 
         static void No_Respsitory_Initialized()
         {
-            cout << "! ! ! NO EXISTING GIT REPOSITORY FOUND  ! ! !";
+            cout << "! ! ! NO EXISTING GIT REPOSITORY FOUND ! ! !";
+        }
+
+        static void No_Automation_Found()
+        {
+            cout << "! ! ! NO AUTOMATION HAS BEEN INITIALIZED IN THE SETTINGS ! ! !";
         }
 
         static void Margin()
         {
-            cout << "\n-------------------------------------------------------------\n";
+            cout << "\n---------------------------------------------------------------------\n";
         }
 };
