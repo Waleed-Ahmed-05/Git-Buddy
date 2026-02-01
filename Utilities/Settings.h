@@ -4,25 +4,6 @@ class Settings
 {
     public:
 
-        static void Create_GitIgnore_File()
-        {
-            ifstream Reading_GitIgnore_File(".gitignore");
-
-            if(!Reading_GitIgnore_File)
-            {
-                ofstream Writing_To_GitIgnore_File(".gitignore");
-
-                Writing_To_GitIgnore_File << "# Git-Buddy Ignore Files\n\n"
-                                            "GitBuddy_Settings.txt\n\n"
-                                            "# Your Ignore Files\n\n"
-                                            "*.exe\n";
-
-                Writing_To_GitIgnore_File.close();
-            }
-
-            Reading_GitIgnore_File.close();
-        }
-
         static void Create_Settings_File(vector<string>& GitBuddy_Settings, bool& Loop)
         {
             ifstream Reading_Settings_File("GitBuddy_Settings.txt");

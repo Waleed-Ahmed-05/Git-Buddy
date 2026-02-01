@@ -21,7 +21,6 @@ int main()
 
     atomic<bool> Termination_Status{true};
 
-    Settings::Create_GitIgnore_File();
     Settings::Create_Settings_File(GitBuddy_Settings, Loop);
 
     if(Loop)
@@ -46,7 +45,7 @@ int main()
 
                 Automation::Git_Auto_Sync(GitBuddy_Settings, Termination_Status, Counter, Choice);
             }
-            else if(!stoi(GitBuddy_Settings[0]) || stoi(GitBuddy_Settings[2]))
+            else if(!stoi(GitBuddy_Settings[0]) && !stoi(GitBuddy_Settings[2]))
             {
                 Add_ons::No_Automation_Found();
                 Add_ons::Margin();

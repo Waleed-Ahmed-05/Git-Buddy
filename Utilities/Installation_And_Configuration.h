@@ -10,9 +10,9 @@ class Installation
             {
                 cout << "\nGit is not installed on your system. Installing Git using winget...\n\n";
 
-                if(CMD::Install_Git_Via_Winget() == 0)
+                if(!CMD::Install_Git_Via_Winget())
                 {
-                    cout << "\nGit has been successfully installed.\nPlease restart the program to continue.\n";
+                    cout << "\nGit has been successfully installed.\nPlease restart the Git-Buddy to continue.\n";
                     CMD::Pause();
                 }
                 else
@@ -34,21 +34,26 @@ class Configuration
             while(Loop)
             {
                 cout << "Enter your GitHub username: ";
-                cin >> Github_Credentials[0];
+
+                getline(cin, Github_Credentials[0]);
 
                 cout << "Enter your GitHub E-mail: ";
-                cin >> Github_Credentials[1];
+                
+                getline(cin, Github_Credentials[1]);
 
                 cout << "Enter the name of your GitHub Repository: ";
-                cin >> Github_Credentials[2];
+                
+                getline(cin, Github_Credentials[2]);
 
                 cout << "Enter your GitHub classic token(Type NONE or none): ";
-                cin >> Github_Credentials[3];
+                
+                getline(cin, Github_Credentials[3]);
 
                 while(1)
                 {
                     cout << "\nDo you wanna re-enter github credenials(Y/N): ";
-                    cin >> Choice;
+
+                    getline(cin, Choice);
 
                     if(Choice == "Y" || Choice == "y")
                     {
@@ -80,12 +85,13 @@ class Configuration
                 Git::Configure_Username(Github_Credentials[0]);
                 Git::Configure_Email(Github_Credentials[1]);
                 Git::Configure_Repository(Github_Credentials[0], Github_Credentials[2], Github_Credentials[3]);
+
+                CMD::Exclude_GBLocal_Files();
+
                 Git::Pull("main");
                 Git::Add_All();
                 Git::Commit("Pushed via Git-Buddy");
                 Git::Push("main");
-
-                cin.ignore();
             }
             else
             {
