@@ -28,6 +28,17 @@ class Automation
 {
     public:
 
+        static void Time_Based_Sleep_Chunking_Algorithm(int Delay_Duration, int Chunk_Size, atomic<bool>& Termination_Status)
+        {
+            Chunk_Size = min(30, max(1, (Delay_Duration * 60) / 100));
+            int Sleep_Iterations = (Delay_Duration * 60) / Chunk_Size;
+
+            for(int i = 0; i < Sleep_Iterations && Termination_Status; i++)
+            {
+                this_thread::sleep_for(chrono::seconds(Chunk_Size));
+            }
+        }
+
         static void Git_Auto_Sync(vector<string> GitBuddy_Settings, atomic<bool>& Termination_Status, int Chunk_Size, string Branch)
         {
             Git::Get_Git_Branch();
@@ -51,25 +62,15 @@ class Automation
                         Git::Commit(GitBuddy_Settings[3]);
                         Git::Push(Branch);
 
-                        Chunk_Size = min(30, max(1, (stoi(GitBuddy_Settings[1]) * 60) / 100));
-
-                        for(int i = 0; i < ((stoi(GitBuddy_Settings[1]) * 60) / Chunk_Size) && Termination_Status; i++)
-                        {
-                            this_thread::sleep_for(chrono::seconds(Chunk_Size));
-                        }
+                        Time_Based_Sleep_Chunking_Algorithm(stoi(GitBuddy_Settings[1]), Chunk_Size, Termination_Status);
                     }
                     else if(stoi(GitBuddy_Settings[0]) && !stoi(GitBuddy_Settings[2]))
                     {
                         Git::Add_All();
                         Git::Commit(GitBuddy_Settings[3]);
                         Git::Push(Branch);
-                        
-                        Chunk_Size = min(30, max(1, (stoi(GitBuddy_Settings[1]) * 60) / 100));
 
-                        for(int i = 0; i < ((stoi(GitBuddy_Settings[1]) * 60) / Chunk_Size) && Termination_Status; i++)
-                        {
-                            this_thread::sleep_for(chrono::seconds(Chunk_Size));
-                        }
+                        Time_Based_Sleep_Chunking_Algorithm(stoi(GitBuddy_Settings[1]), Chunk_Size, Termination_Status);
                     }
                     else if(stoi(GitBuddy_Settings[2]) && !stoi(GitBuddy_Settings[0]))
                     {
