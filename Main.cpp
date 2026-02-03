@@ -4,7 +4,8 @@
 #include "Utilities/Installation_And_Configuration.h"
 #include "Utilities/Settings.h"
 
-#include "Automation.h"
+#include "Git_Auto_Sync.h"
+#include "Local_Copy_Generator.h"
 
 int main()
 {
