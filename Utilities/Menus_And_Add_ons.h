@@ -11,16 +11,18 @@ class Menus
                 cout << "\nWhat do you wanna do?\n\n"
                         "1. Initialize Git-Buddy\n"
                         "2. Configure Github\n"
-                        "3. View Settings\n"
-                        "4. Exit\n\n"
+                        "3. Use CLI\n"
+                        "4. View Settings\n"
+                        "5. Exit\n\n"
                         "Enter your choice: ";
             }
             else
             {
                 cout << "\nWhat do you wanna do?\n\n"
                         "1. Initialize Git-Buddy\n"
-                        "2. View Settings\n"
-                        "3. Exit\n\n"
+                        "2. Use CLI\n"
+                        "3. View Settings\n"
+                        "4. Exit\n\n"
                         "Enter your choice: ";
             }
 
@@ -70,6 +72,13 @@ class Menus
         static void Settings_Menu_03(string& Choice)
         {
             cout << "\nEnter your desired commit message: ";
+
+            getline(cin, Choice);
+        }
+
+        static void Get_CLI_Command(string& Choice)
+        {
+            cout << ">>>>> ";
 
             getline(cin, Choice);
         }

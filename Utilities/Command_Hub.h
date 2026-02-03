@@ -2,102 +2,88 @@
 
 class Git
 {
-    private:
-        
-        static void Command(string EXE)
-        {
-            system(EXE.c_str());
-        }
-
     public:
 
         static void Initialize()
         {
-            Command("git init");
+            system("git init");
         }
 
         static void Branch_Default()
         {
-            Command("git branch -m main");
+            system("git branch -m main");
         }
 
         static void Configure_Username(string Username)
         {
-            Command("git config --local user.name \"" + Username + "\"");
+            system(("git config --local user.name \"" + Username + "\"").c_str());
         }
 
         static void Configure_Email(string Email)
         {
-            Command("git config --local user.email \"" + Email + "\"");
+            system(("git config --local user.email \"" + Email + "\"").c_str());
         }
 
         static void Configure_Repository(string Username, string Repository_Name, string Token)
         {
             if(Token == "NONE" || Token == "none")
             {
-                Command("git remote add origin https://github.com/" + Username + "/" + Repository_Name + ".git");
+                system(("git remote add origin https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());
             }
             else
             {
-                Command("git remote add origin https://" + Token + "@github.com/" + Username + "/" + Repository_Name + ".git");
+                system(("git remote add origin https://" + Token + "@github.com/" + Username + "/" + Repository_Name + ".git").c_str());
             }
         }
 
         static void Pull(string Branch)
         {
-            Command("git pull origin " + Branch);
+            system(("git pull origin " + Branch).c_str());
         }
 
         static void Add_All()
         {
-            Command("git add .");
+            system("git add .");
         }
 
         static void Commit(string Message)
         {
-            Command("git commit -m \"" + Message + "\"");
+            system(("git commit -m \"" + Message + "\"").c_str());
         }
 
         static void Push(string Branch)
         {
-            Command("git push -u origin " + Branch);
+            system(("git push -u origin " + Branch).c_str());
         }
 
         static void Get_Git_Branch()
         {
-            Command("git branch --show-current > Branch.txt");
+            system("git branch --show-current > Branch.txt");
         }
 };
 
 class CMD
 {
-    private:
-        
-        static void Command(string EXE)
-        {
-            system(EXE.c_str());
-        }
-
     public:
 
         static void Hide_File(string File_Name)
         {
-            Command("attrib +h " + File_Name);
+            system(("attrib +h " + File_Name).c_str());
         }
 
         static void UnHide_File(string File_Name)
         {
-            Command("attrib -h " + File_Name);
+            system(("attrib -h " + File_Name).c_str());
         }
 
         static void Pause()
         {
-            Command("pause");
+            system("pause");
         }
 
         static void Remove_File(string File_Name)
         {
-            Command("del " + File_Name);
+            system(("del " + File_Name).c_str());
         }
 
         static bool Check_Network_Connection()
@@ -133,5 +119,10 @@ class CMD
         static void Remove_Git_Config_Folder()
         {
             system("rmdir /s /q .git");
+        }
+
+        static void Execute_CLI_Command(string Command)
+        {
+            system(Command.c_str());
         }
 };

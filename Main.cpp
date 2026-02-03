@@ -69,6 +69,24 @@ int main()
         {
             while(1)
             {
+                Menus::Get_CLI_Command(Choice);
+
+                if(Choice == "exit")
+                {
+                    Add_ons::Margin();
+
+                    break;
+                }
+                else
+                {
+                    CMD::Execute_CLI_Command(Choice);
+                }
+            }
+        }
+        else if((Choice == "4" && !CMD::Is_Git_Initialized()) || (Choice == "3" && CMD::Is_Git_Initialized()))
+        {
+            while(1)
+            {
                 Menus::View_Settings(GitBuddy_Settings, Choice);
 
                 Add_ons::Margin();
@@ -185,7 +203,7 @@ int main()
             
             Settings::Update_Settings_File(GitBuddy_Settings);
         }
-        else if((Choice == "4" && !CMD::Is_Git_Initialized()) || (Choice == "3" && CMD::Is_Git_Initialized()))
+        else if((Choice == "5" && !CMD::Is_Git_Initialized()) || (Choice == "4" && CMD::Is_Git_Initialized()))
         {
             break;
         }
