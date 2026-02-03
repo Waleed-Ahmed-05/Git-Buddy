@@ -10,19 +10,27 @@ class Settings
 
             if(!Reading_Settings_File)
             {
-                ofstream Writing_To_Settings_File("GitBuddy_Settings.txt");
-
-                Writing_To_Settings_File << "Auto Push Enabled: 0\n"
-                                            "Auto Push Delay: 5\n"
-                                            "Instant Pull Enabled: 0\n"
-                                            "Git Commit Message: Pushed via Git-Buddy\n";
-
-                Writing_To_Settings_File.close();
-
                 GitBuddy_Settings[0] = "0";
                 GitBuddy_Settings[1] = "5";
                 GitBuddy_Settings[2] = "0";
                 GitBuddy_Settings[3] = "Pushed via Git-Buddy";
+                GitBuddy_Settings[4] = "0";
+                GitBuddy_Settings[5] = "0";
+                GitBuddy_Settings[6] = "30";
+                GitBuddy_Settings[7] = "NO PWD DEFINED";
+
+                ofstream Writing_To_Settings_File("GitBuddy_Settings.txt");
+
+                Writing_To_Settings_File << "Auto Push Enabled: " << GitBuddy_Settings[0] << "\n"
+                                         << "Auto Push Delay: " << GitBuddy_Settings[1] << "\n"
+                                         << "Instant Pull Enabled: " << GitBuddy_Settings[2] << "\n"
+                                         << "Git Commit Message: " << GitBuddy_Settings[3] << "\n"
+                                         << "Local Copy Generation with Push: " << GitBuddy_Settings[4] << "\n"
+                                         << "Local Copy Generation Enabled: " << GitBuddy_Settings[5] << "\n"
+                                         << "Local Copy Generation Delay: " << GitBuddy_Settings[6] << "\n"
+                                         << "Local Copy Generation PWD: " << GitBuddy_Settings[7] << "\n";
+
+                Writing_To_Settings_File.close();                
 
                 CMD::Hide_File("GitBuddy_Settings.txt");
 
@@ -55,9 +63,13 @@ class Settings
             ofstream Updating_Settings_File("GitBuddy_Settings.txt");
 
             Updating_Settings_File << "Auto Push Enabled: " << GitBuddy_Settings[0] << "\n"
-                                    << "Auto Push Delay: " << GitBuddy_Settings[1] << "\n"
-                                    << "Instant Pull Enabled: " << GitBuddy_Settings[2] << "\n"
-                                    << "Git Commit Message: " << GitBuddy_Settings[3] << "\n";
+                                   << "Auto Push Delay: " << GitBuddy_Settings[1] << "\n"
+                                   << "Instant Pull Enabled: " << GitBuddy_Settings[2] << "\n"
+                                   << "Git Commit Message: " << GitBuddy_Settings[3] << "\n"
+                                   << "Local Copy Generation with Push: " << GitBuddy_Settings[4] << "\n"
+                                   << "Local Copy Generation Enabled: " << GitBuddy_Settings[5] << "\n"
+                                   << "Local Copy Generation Delay: " << GitBuddy_Settings[6] << "\n"
+                                   << "Local Copy Generation PWD: " << GitBuddy_Settings[7] << "\n";
 
             Updating_Settings_File.close();
 
