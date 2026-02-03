@@ -94,6 +94,11 @@ class Add_ons
             cout << "! ! ! NO EXISTING GIT REPOSITORY FOUND ! ! !";
         }
 
+        static void Repository_Initialized()
+        {
+            cout << "! ! ! A GITHUB REPOSITORY HAS BEEN INITIALIZED ! ! !";
+        }
+
         static void No_Automation_Found()
         {
             cout << "! ! ! NO AUTOMATION HAS BEEN INITIALIZED IN THE SETTINGS ! ! !";

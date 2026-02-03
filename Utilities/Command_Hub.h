@@ -125,9 +125,9 @@ class CMD
             system("echo GitBuddy_Settings.txt >> .git/info/exclude && echo Main.exe >> .git/info/exclude");
         }
 
-        static bool Is_Repository_Valid()
+        static bool Is_Repository_Valid(string Username, string Repository_Name)
         {
-            return system("git pull origin main");
+            return system(("git ls-remote https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());
         }
 
         static void Remove_Git_Config_Folder()

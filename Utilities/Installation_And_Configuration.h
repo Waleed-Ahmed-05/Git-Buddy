@@ -88,11 +88,12 @@ class Configuration
 
                 CMD::Exclude_GBLocal_Files();
 
-                if(!CMD::Is_Repository_Valid())
+                if(!CMD::Is_Repository_Valid(Github_Credentials[0], Github_Credentials[2]))
                 {
-                    Git::Add_All();
-                    Git::Commit("Pushed via Git-Buddy");
-                    Git::Push("main");
+                    Git::Pull("main");
+
+                    Add_ons::Margin();
+                    Add_ons::Repository_Initialized();
                 }
                 else
                 {
