@@ -86,6 +86,11 @@ class CMD
             system(("del " + File_Name).c_str());
         }
 
+        static void Remove_Directory(string PWD, string Oldest_Stack_Name)
+        {
+            system(("rmdir \"" + PWD + "\\" + Oldest_Stack_Name + "\" /s /q").c_str());
+        }
+
         static bool Check_Network_Connection()
         {
             return system("ping www.google.com -n 1 >nul 2>&1");
@@ -128,6 +133,21 @@ class CMD
 
         static bool Is_PWD_Valid(string PWD)
         {
-            return system(("cd " + PWD).c_str());
+            return system(("cd " + PWD + " > nul 2>&1").c_str());
+        }
+
+        static void Generate_Copy(string PWD, string Time_Stamp)
+        {
+            system(("robocopy . \"" + PWD + "\\" + Time_Stamp + "\" /E /Z /J /NS /NP /NC /NJH /NDL /MT:5 /NFL /W:20 /R:3 /XF \"GitBuddy_Settings.txt\" \"Main.exe\" /XD .git").c_str());
+        }
+
+        static void Check_Generation_Stack(string PWD)
+        {
+            system(("dir " + PWD + " /ad /b 2>nul | find /c /v \"\" > \"Count.txt\"").c_str());
+        }
+
+        static void Get_Oldest_Backup_Stack(string PWD)
+        {
+            system(("dir " + PWD + "/ad /b /od | findstr /n . | findstr ^1 > \"Oldest.txt\"").c_str());
         }
 };

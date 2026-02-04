@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Local_Copy_Generation.h"
+
 class Termination
 {
     public:
@@ -42,37 +44,45 @@ class Automation
         static void Git_Auto_Sync(vector<string> GitBuddy_Settings, atomic<bool>& Termination_Status, int Chunk_Size, string Branch)
         {
             Git::Get_Git_Branch();
-
             ifstream Repository_Branch("Branch.txt");
-
             getline(Repository_Branch, Branch);
-
             Repository_Branch.close();
-
             CMD::Remove_File("Branch.txt");
 
-            while(Termination_Status && (stoi(GitBuddy_Settings[0]) || stoi(GitBuddy_Settings[2])))
+            while(Termination_Status && (GitBuddy_Settings[0] == "1" || GitBuddy_Settings[2] == "1"))
             {
                 if(!CMD::Check_Network_Connection())
                 {
-                    if(stoi(GitBuddy_Settings[0]) && stoi(GitBuddy_Settings[2]))
+                    if(GitBuddy_Settings[0] == "1" && GitBuddy_Settings[2] == "1")
                     {
                         Git::Pull(Branch);
                         Git::Add_All();
                         Git::Commit(GitBuddy_Settings[3]);
+
+                        if(GitBuddy_Settings[4] == "1" && GitBuddy_Settings[5] == "0")
+                        {
+                            Generation::Local_Copy_Generator(GitBuddy_Settings, Branch, Chunk_Size);
+                        }
+
                         Git::Push(Branch);
 
                         Time_Based_Sleep_Chunking_Algorithm(stoi(GitBuddy_Settings[1]), Chunk_Size, Termination_Status);
                     }
-                    else if(stoi(GitBuddy_Settings[0]) && !stoi(GitBuddy_Settings[2]))
+                    else if(GitBuddy_Settings[0] == "1" && GitBuddy_Settings[2] == "0")
                     {
                         Git::Add_All();
                         Git::Commit(GitBuddy_Settings[3]);
+
+                        if(GitBuddy_Settings[4] == "1" && GitBuddy_Settings[5] == "0")
+                        {
+                            Generation::Local_Copy_Generator(GitBuddy_Settings, Branch, Chunk_Size);
+                        }
+
                         Git::Push(Branch);
 
                         Time_Based_Sleep_Chunking_Algorithm(stoi(GitBuddy_Settings[1]), Chunk_Size, Termination_Status);
                     }
-                    else if(stoi(GitBuddy_Settings[2]) && !stoi(GitBuddy_Settings[0]))
+                    else if(GitBuddy_Settings[2] == "1" && GitBuddy_Settings[0] == "0")
                     {
                         Git::Pull(Branch);
 
@@ -91,6 +101,16 @@ class Automation
 
                     break;
                 }
+            }
+        }
+        
+        static void LCG_Thread(vector<string> GitBuddy_Settings, string Stack_Data, int Stack_Count, atomic<bool>& Termination_Status)
+        {
+            while(Termination_Status)
+            {
+                Generation::Local_Copy_Generator(GitBuddy_Settings, Stack_Data, Stack_Count);
+
+                Time_Based_Sleep_Chunking_Algorithm(stoi(GitBuddy_Settings[6]), Stack_Count, Termination_Status);
             }
         }
 };

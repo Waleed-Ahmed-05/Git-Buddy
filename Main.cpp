@@ -5,7 +5,7 @@
 #include "Utilities/Settings.h"
 
 #include "Git_Auto_Sync.h"
-#include "Local_Copy_Generator.h"
+#include "Local_Copy_Generation.h"
 
 int main()
 {
@@ -36,17 +36,30 @@ int main()
         Add_ons::Margin();
 
         if(Choice == "1")
-        {
-            if(CMD::Is_Git_Initialized() && (stoi(GitBuddy_Settings[0]) || stoi(GitBuddy_Settings[2])))
+        {            
+            if(CMD::Is_Git_Initialized() && (GitBuddy_Settings[0] == "1" || GitBuddy_Settings[2] == "1"))
             {
                 Termination_Status = true;
                 
                 thread Terminator([&Termination_Status](){Termination::Terminate_Thread(Termination_Status);});
                 Terminator.detach();
 
+                if(GitBuddy_Settings[5] == "1" && GitBuddy_Settings[4] == "0")
+                {
+                    thread LCG([](vector<string> GitBuddy_Settings, string Choice, int Counter, atomic<bool>& Termination_Status){Automation::LCG_Thread(GitBuddy_Settings, Choice, Counter, Termination_Status);}, GitBuddy_Settings, Choice, Counter, ref(Termination_Status));
+                    LCG.detach();
+                }
+
                 Automation::Git_Auto_Sync(GitBuddy_Settings, Termination_Status, Counter, Choice);
             }
-            else if(!stoi(GitBuddy_Settings[0]) && !stoi(GitBuddy_Settings[2]))
+            else if(GitBuddy_Settings[5] == "1" && GitBuddy_Settings[4] == "0" && GitBuddy_Settings[0] == "0")
+            {
+                thread Terminator([&Termination_Status](){Termination::Terminate_Thread(Termination_Status);});
+                Terminator.detach();
+
+                Automation::LCG_Thread(GitBuddy_Settings, Choice, Counter, Termination_Status);
+            }
+            else if(GitBuddy_Settings[0] == "0" && GitBuddy_Settings[2] == "0" && (GitBuddy_Settings[4] == "0" || GitBuddy_Settings[5] == "0"))
             {
                 Add_ons::No_Automation_Found();
                 Add_ons::Margin();
@@ -287,6 +300,7 @@ int main()
                                 
                                 if(CMD::Is_PWD_Valid(Choice))
                                 {
+                                    Add_ons::Invalid();
                                     Add_ons::Margin();
                                 }
                                 else

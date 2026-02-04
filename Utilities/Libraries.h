@@ -10,5 +10,6 @@
 #include <conio.h>
 #include <sstream>
 #include <algorithm>
+#include <ctime>
 
 using namespace std;

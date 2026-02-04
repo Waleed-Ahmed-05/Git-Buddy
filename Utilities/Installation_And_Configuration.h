@@ -34,25 +34,20 @@ class Configuration
             while(Loop)
             {
                 cout << "Enter your GitHub username: ";
-
                 getline(cin, Github_Credentials[0]);
 
                 cout << "Enter your GitHub E-mail: ";
-                
                 getline(cin, Github_Credentials[1]);
 
                 cout << "Enter the name of your GitHub Repository: ";
-                
                 getline(cin, Github_Credentials[2]);
 
                 cout << "Enter your GitHub classic token(Type NONE or none): ";
-                
                 getline(cin, Github_Credentials[3]);
 
                 while(1)
                 {
                     cout << "\nDo you wanna re-enter github credenials(Y/N): ";
-
                     getline(cin, Choice);
 
                     if(Choice == "Y" || Choice == "y")
@@ -99,6 +94,7 @@ class Configuration
                 {
                     Add_ons::Margin();
                     Add_ons::No_Respsitory_Initialized();
+                    
                     CMD::Remove_Git_Config_Folder();
                 }
             }

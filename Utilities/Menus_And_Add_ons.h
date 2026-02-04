@@ -87,7 +87,6 @@ class Menus
         static void Settings_Menu_03(string& Choice)
         {
             cout << "\nEnter your desired commit message: ";
-
             getline(cin, Choice);
         }
 
@@ -104,14 +103,12 @@ class Menus
         static void Settings_Menu_05(string& Choice)
         {
             cout << "Enter a PWD for Local Copy Generation: ";
-
             getline(cin, Choice);
         }
 
         static void Get_CLI_Command(string& Choice)
         {
             cout << ">>>>> ";
-
             getline(cin, Choice);
         }
 };
