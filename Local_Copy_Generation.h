@@ -39,7 +39,7 @@ class Generation
 
                 Stack_Data = Stack_Data.substr(Stack_Data.find(':') + 1);
                 
-                CMD::Remove_Directory(GitBuddy_Settings[7], Stack_Data);
+                CMD::Rename_Directory(GitBuddy_Settings[7], Stack_Data, Time_Stamp);
                 CMD::Generate_Copy(GitBuddy_Settings[7], Time_Stamp);
             }
         }

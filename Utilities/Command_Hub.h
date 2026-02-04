@@ -86,9 +86,14 @@ class CMD
             system(("del " + File_Name).c_str());
         }
 
-        static void Remove_Directory(string PWD, string Oldest_Stack_Name)
+        static void Remove_Directory(string PWD, string Directory_Name)
         {
-            system(("rmdir \"" + PWD + "\\" + Oldest_Stack_Name + "\" /s /q").c_str());
+            system(("rmdir \"" + PWD + "\\" + Directory_Name + "\" /s /q").c_str());
+        }
+
+        static void Rename_Directory(string PWD, string Old_Directory_Name, string New_Directory_Name)
+        {
+            system(("cd \"" + PWD + "\" && RENAME \"" + Old_Directory_Name + "\" \"" + New_Directory_Name + "\"").c_str());
         }
 
         static bool Check_Network_Connection()
@@ -138,7 +143,7 @@ class CMD
 
         static void Generate_Copy(string PWD, string Time_Stamp)
         {
-            system(("robocopy . \"" + PWD + "\\" + Time_Stamp + "\" /E /Z /J /NS /NP /NC /NJH /NDL /MT:5 /NFL /W:20 /R:3 /XF \"GitBuddy_Settings.txt\" \"Main.exe\" /XD .git").c_str());
+            system(("robocopy . \"" + PWD + "\\" + Time_Stamp + "\" /MIR /Z /J /NS /NP /NC /NJH /NDL /MT:5 /NFL /W:20 /R:3 /XF \"GitBuddy_Settings.txt\" \"Main.exe\" /XD .git").c_str());
         }
 
         static void Check_Generation_Stack(string PWD)

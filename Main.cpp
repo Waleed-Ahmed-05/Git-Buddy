@@ -54,6 +54,8 @@ int main()
             }
             else if(GitBuddy_Settings[5] == "1" && GitBuddy_Settings[4] == "0" && GitBuddy_Settings[0] == "0")
             {
+                Termination_Status = true;
+                
                 thread Terminator([&Termination_Status](){Termination::Terminate_Thread(Termination_Status);});
                 Terminator.detach();
 
