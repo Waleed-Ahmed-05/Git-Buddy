@@ -279,9 +279,21 @@ int main()
                         }
                         else if(Choice == "5")
                         {
-                            Menus::Settings_Menu_05(Choice);
+                            while(1)
+                            {
+                                Menus::Settings_Menu_05(Choice);
 
-                            Add_ons::Margin();
+                                Add_ons::Margin();
+                                
+                                if(CMD::Is_PWD_Valid(Choice))
+                                {
+                                    Add_ons::Margin();
+                                }
+                                else
+                                {
+                                    break;
+                                }
+                            }
 
                             GitBuddy_Settings[7] = Choice;
 

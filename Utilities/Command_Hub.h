@@ -125,4 +125,9 @@ class CMD
         {
             system(Command.c_str());
         }
+
+        static bool Is_PWD_Valid(string PWD)
+        {
+            return system(("cd " + PWD).c_str());
+        }
 };

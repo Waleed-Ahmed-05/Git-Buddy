@@ -30,7 +30,7 @@ class Settings
                                          << "Local Copy Generation Delay: " << GitBuddy_Settings[6] << "\n"
                                          << "Local Copy Generation PWD: " << GitBuddy_Settings[7] << "\n";
 
-                Writing_To_Settings_File.close();                
+                Writing_To_Settings_File.close();
 
                 CMD::Hide_File("GitBuddy_Settings.txt");
 
