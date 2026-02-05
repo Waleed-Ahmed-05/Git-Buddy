@@ -36,8 +36,13 @@ int main()
         Add_ons::Margin();
 
         if(Choice == "1")
-        {            
-            if(CMD::Is_Git_Initialized() && (GitBuddy_Settings[0] == "1" || GitBuddy_Settings[2] == "1"))
+        {
+            if(GitBuddy_Settings[7] == "NO PWD DEFINED" && (GitBuddy_Settings[4] == "1" || GitBuddy_Settings[5] == "1"))
+            {
+                Add_ons::Invalid_PWD();
+                Add_ons::Margin();
+            }
+            else if(CMD::Is_Git_Initialized() && (GitBuddy_Settings[0] == "1" || GitBuddy_Settings[2] == "1"))
             {
                 Termination_Status = true;
                 

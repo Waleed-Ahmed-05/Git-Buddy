@@ -122,6 +122,11 @@ class Add_ons
             cout << "! ! ! INVALID INPUT ! ! !";
         }
 
+        static void Invalid_PWD()
+        {
+            cout << "! ! ! INVALID PWD DIRECTORY ! ! !";
+        }
+
         static void Network_Not_Found()
         {
             cout << "! ! ! NETWORK CONNECTION NOT ESTABLISHED ! ! !";
