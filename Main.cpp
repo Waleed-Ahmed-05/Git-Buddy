@@ -16,7 +16,7 @@ int main()
 
     bool Loop = true;
 
-    vector<string> Github_Credentials(4);
+    vector<string> Github_Credentials(5);
     vector<string> GitBuddy_Settings(8);
 
     Installation::Ensure_Git_Installation();

@@ -66,9 +66,9 @@ class Git
             system(("git clone --filter=blob:none --no-checkout https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());
         }
 
-        static void Initiate_Checkout(string Repository_Name, string Content)
+        static void Initiate_Checkout(string Repository_Name, string Content, string Branch)
         {
-            system(("cd " + Repository_Name + " && git sparse-checkout init --no-cone && git sparse-checkout set \"" + Content + "\" && git checkout main").c_str());
+            system(("cd " + Repository_Name + " && git sparse-checkout init --no-cone && git sparse-checkout set \"" + Content + "\" && git checkout " + Branch).c_str());
         }
 };
 

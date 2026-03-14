@@ -20,6 +20,9 @@ class Sparsing
                 cout << "Enter which file(with extension)/folder(name only) to extact: ";
                 getline(cin, Github_Credentials[3]);
 
+                cout << "Enter branch name: ";
+                getline(cin, Github_Credentials[4]);
+
                 while(Loop)
                 {
                     cout << "\nDo you wanna re-enter github credenials(Y/N): ";
@@ -54,7 +57,7 @@ class Sparsing
                     if(!CMD::Is_PWD_Valid(Github_Credentials[2]))
                     {
                         Git::Clone_Branch_History(Github_Credentials[1], Github_Credentials[0]);
-                        Git::Initiate_Checkout(Github_Credentials[0], Github_Credentials[3]);
+                        Git::Initiate_Checkout(Github_Credentials[0], Github_Credentials[3], Github_Credentials[4]);
                         CMD::Finish_Checkout(Github_Credentials[0]);
                         CMD::Move_Checkout(Github_Credentials[0], Github_Credentials[2]);
                     }
