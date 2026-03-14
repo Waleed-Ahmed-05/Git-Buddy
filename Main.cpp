@@ -6,6 +6,7 @@
 
 #include "Git_Auto_Sync.h"
 #include "Local_Copy_Generation.h"
+#include "Repo_Sparser.h"
 
 int main()
 {
@@ -105,6 +106,15 @@ int main()
             }
         }
         else if((Choice == "4" && !CMD::Is_Git_Initialized()) || (Choice == "3" && CMD::Is_Git_Initialized()))
+        {
+            Loop = true;
+
+            Sparsing::Configure_Data_Sparser(Github_Credentials, Choice, Loop);
+            Sparsing::Initialize_Data_Sparser(Github_Credentials);
+
+            Add_ons::Margin();
+        }
+        else if((Choice == "5" && !CMD::Is_Git_Initialized()) || (Choice == "4" && CMD::Is_Git_Initialized()))
         {
             while(1)
             {
@@ -345,7 +355,7 @@ int main()
             
             Settings::Update_Settings_File(GitBuddy_Settings);
         }
-        else if((Choice == "5" && !CMD::Is_Git_Initialized()) || (Choice == "4" && CMD::Is_Git_Initialized()))
+        else if((Choice == "6" && !CMD::Is_Git_Initialized()) || (Choice == "5" && CMD::Is_Git_Initialized()))
         {
             break;
         }

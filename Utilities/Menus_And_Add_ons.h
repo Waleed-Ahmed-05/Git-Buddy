@@ -12,8 +12,9 @@ class Menus
                         "1. Initialize Git-Buddy\n"
                         "2. Configure Github\n"
                         "3. Use CLI\n"
-                        "4. View Settings\n"
-                        "5. Exit\n\n"
+                        "4. Use Repo Sparser\n"
+                        "5. View Settings\n"
+                        "6. Exit\n\n"
                         "Enter your choice: ";
             }
             else
@@ -21,8 +22,9 @@ class Menus
                 cout << "\nWhat do you wanna do?\n\n"
                         "1. Initialize Git-Buddy\n"
                         "2. Use CLI\n"
-                        "3. View Settings\n"
-                        "4. Exit\n\n"
+                        "3. Use Repo Sparser\n"
+                        "4. View Settings\n"
+                        "5. Exit\n\n"
                         "Enter your choice: ";
             }
 

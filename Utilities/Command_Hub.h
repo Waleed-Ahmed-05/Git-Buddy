@@ -60,6 +60,16 @@ class Git
         {
             system("git branch --show-current > Branch.txt");
         }
+
+        static void Clone_Branch_History(string Username, string Repository_Name)
+        {
+            system(("git clone --filter=blob:none --no-checkout https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());
+        }
+
+        static void Initiate_Checkout(string Repository_Name, string Content)
+        {
+            system(("cd " + Repository_Name + " && git sparse-checkout init --no-cone && git sparse-checkout set \"" + Content + "\" && git checkout main").c_str());
+        }
 };
 
 class CMD
@@ -123,7 +133,7 @@ class CMD
 
         static bool Is_Repository_Valid(string Username, string Repository_Name)
         {
-            return system(("git ls-remote https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());
+            return system(("git ls-remote https://github.com/" + Username + "/" + Repository_Name + ".git HEAD > nul 2>&1").c_str());
         }
 
         static void Remove_Git_Config_Folder()
@@ -154,5 +164,20 @@ class CMD
         static void Get_Oldest_Backup_Stack(string PWD)
         {
             system(("dir " + PWD + "/ad /b /od | findstr /n . | findstr ^1 > \"Oldest.txt\"").c_str());
+        }
+
+        static void Open_PWD(string PWD)
+        {
+            system(("cd " + PWD).c_str());
+        }
+
+        static void Finish_Checkout(string Repository_Name)
+        {
+            system(("cd " + Repository_Name + " && rmdir /s /q .git").c_str());
+        }
+
+        static void Move_Checkout(string Repository_Name, string PWD)
+        {
+            system(("robocopy \"" + Repository_Name + "\" \"" + PWD + "\\" + Repository_Name + "\" /MIR /MOVE > nul 2>&1").c_str());
         }
 };

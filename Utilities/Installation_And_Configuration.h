@@ -45,7 +45,7 @@ class Configuration
                 cout << "Enter your GitHub classic token(Type NONE or none): ";
                 getline(cin, Github_Credentials[3]);
 
-                while(1)
+                while(Loop)
                 {
                     cout << "\nDo you wanna re-enter github credenials(Y/N): ";
                     getline(cin, Choice);
@@ -57,7 +57,6 @@ class Configuration
                     else if(Choice == "N" || Choice == "n")
                     {
                         Loop = false;
-                        break;
                     }
                     else
                     {
