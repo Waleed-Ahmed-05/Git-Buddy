@@ -20,11 +20,7 @@ class Generation
             char Time_Stamp[30];
             strftime(Time_Stamp, sizeof(Time_Stamp), "Date_%Y_%m_%d_Time_%H_%M_%S", &Local_Time);
 
-            if(Stack_Count == 0)
-            {
-                CMD::Generate_Copy(GitBuddy_Settings[7], Time_Stamp);
-            }
-            else if(Stack_Count > 0 && Stack_Count < 5)
+            if(Stack_Count >= 0 && Stack_Count < 5)
             {
                 CMD::Generate_Copy(GitBuddy_Settings[7], Time_Stamp);
             }

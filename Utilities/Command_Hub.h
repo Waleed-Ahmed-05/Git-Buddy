@@ -166,11 +166,6 @@ class CMD
             system(("dir " + PWD + "/ad /b /od | findstr /n . | findstr ^1 > \"Oldest.txt\"").c_str());
         }
 
-        static void Open_PWD(string PWD)
-        {
-            system(("cd " + PWD).c_str());
-        }
-
         static void Finish_Checkout(string Repository_Name)
         {
             system(("cd " + Repository_Name + " && rmdir /s /q .git").c_str());
