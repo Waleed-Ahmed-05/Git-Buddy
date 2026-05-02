@@ -10,7 +10,7 @@
 
 int main()
 {
-    // Switch console to UTF-8 so all Unicode characters render correctly
+    
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
     string Choice;
@@ -33,7 +33,7 @@ int main()
         Settings::Read_Settings_File(GitBuddy_Settings, Choice, Counter);
     }
 
-    // â”€â”€ One-time Splash Screen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    
     {
         // Enable ANSI before we print the splash (Navigator enables it
         // lazily on first Arrow_Menu call; we need it here earlier).
@@ -45,7 +45,7 @@ int main()
         Navigator::Show_Header();
         Navigator::Pause();
     }
-    // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    
 
     while(1)
     {

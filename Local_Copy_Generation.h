@@ -20,23 +20,11 @@ class Generation
             char Time_Stamp[30];
             strftime(Time_Stamp, sizeof(Time_Stamp), "Date_%Y_%m_%d_Time_%H_%M_%S", &Local_Time);
 
-            if(Stack_Count < 0)
+            if(Stack_Count >= 0 && Stack_Count < 5)
             {
-                return;
+                CMD::Generate_Copy(GitBuddy_Settings[7], Time_Stamp);
             }
-
-            int Required_Deletions = 0;
-
-            if(Stack_Count == 5)
-            {
-                Required_Deletions = 1;
-            }
-            else if(Stack_Count > 5)
-            {
-                Required_Deletions = Stack_Count - 4;
-            }
-
-            for(int i = 0; i < Required_Deletions; i++)
+            else if(Stack_Count == 5)
             {
                 CMD::Get_Oldest_Backup_Stack(GitBuddy_Settings[7]);
 
@@ -45,23 +33,10 @@ class Generation
                 Oldest_Stack.close();
                 CMD::Remove_File("Oldest.txt");
 
-                if(Stack_Data.find(':') != string::npos)
-                {
-                    Stack_Data = Stack_Data.substr(Stack_Data.find(':') + 1);
-                }
-
-                Stack_Data.erase(0, Stack_Data.find_first_not_of(" "));
-
-                if(!Stack_Data.empty())
-                {
-                    CMD::Remove_Directory(GitBuddy_Settings[7], Stack_Data);
-                }
-                else
-                {
-                    break;
-                }
+                Stack_Data = Stack_Data.substr(Stack_Data.find(':') + 1);
+                
+                CMD::Rename_Directory(GitBuddy_Settings[7], Stack_Data, Time_Stamp);
+                CMD::Generate_Copy(GitBuddy_Settings[7], Time_Stamp);
             }
-
-            CMD::Generate_Copy(GitBuddy_Settings[7], Time_Stamp);
         }
 };
