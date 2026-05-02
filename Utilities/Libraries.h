@@ -1,5 +1,7 @@
 #pragma once
 
+#define NOMINMAX                   // prevent windows.h from defining min/max macros
+
 #include <iostream>
 #include <vector>
 #include <windows.h>
@@ -13,3 +15,5 @@
 #include <ctime>
 
 using namespace std;
+
+#include "Navigator.h"             // arrow menus, toggle, breadcrumb, CLI history

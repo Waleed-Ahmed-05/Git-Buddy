@@ -10,6 +10,9 @@
 
 int main()
 {
+    
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
     string Choice;
 
     int Counter;
@@ -30,18 +33,32 @@ int main()
         Settings::Read_Settings_File(GitBuddy_Settings, Choice, Counter);
     }
 
+    
+    {
+        // Enable ANSI before we print the splash (Navigator enables it
+        // lazily on first Arrow_Menu call; we need it here earlier).
+        HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
+        DWORD  m = 0;
+        GetConsoleMode(h, &m);
+        SetConsoleMode(h, m | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+
+        Navigator::Show_Header();
+        Navigator::Pause();
+    }
+    
+
     while(1)
     {
         Menus::Main_Menu(Choice);
 
-        Add_ons::Margin();
-
         if(Choice == "1")
         {
+            Navigator::Show_Header("Automation Status", {"Git-Buddy", "Automation"});
+
             if(GitBuddy_Settings[7] == "NO PWD DEFINED" && (GitBuddy_Settings[4] == "1" || GitBuddy_Settings[5] == "1"))
             {
                 Add_ons::Invalid_PWD();
-                Add_ons::Margin();
+                Navigator::Pause();
             }
             else if(CMD::Is_Git_Initialized() && (GitBuddy_Settings[0] == "1" || GitBuddy_Settings[2] == "1"))
             {
@@ -70,33 +87,31 @@ int main()
             else if(GitBuddy_Settings[0] == "0" && GitBuddy_Settings[2] == "0" && (GitBuddy_Settings[4] == "0" || GitBuddy_Settings[5] == "0"))
             {
                 Add_ons::No_Automation_Found();
-                Add_ons::Margin();
+                Navigator::Pause();
             }
             else
             {
                 Add_ons::No_Respsitory_Initialized();
-                Add_ons::Margin();
+                Navigator::Pause();
             }
         }
         else if(Choice == "2" && !CMD::Is_Git_Initialized())
         {
             Loop = true;
 
+            Navigator::Show_Header("Configure GitHub", {"Git-Buddy", "Configure GitHub"});
             Configuration::Get_GitHub_Credentials(Github_Credentials, Choice, Loop);
             Configuration::Configure_Github(Github_Credentials);
-
-            Add_ons::Margin();
         }
         else if((Choice == "3" && !CMD::Is_Git_Initialized()) || (Choice == "2" && CMD::Is_Git_Initialized()))
         {
+            Navigator::Show_Header("Command Line Interface", {"Git-Buddy", "Use CLI"});
             while(1)
             {
                 Menus::Get_CLI_Command(Choice);
 
                 if(Choice == "exit")
                 {
-                    Add_ons::Margin();
-
                     break;
                 }
                 else
@@ -109,26 +124,25 @@ int main()
         {
             Loop = true;
 
+            Navigator::Show_Header("Repo Sparser", {"Git-Buddy", "Repo Sparser"});
             Sparsing::Configure_Data_Sparser(Github_Credentials, Choice, Loop);
             Sparsing::Initialize_Data_Sparser(Github_Credentials);
 
-            Add_ons::Margin();
+            Navigator::Pause();
         }
         else if((Choice == "5" && !CMD::Is_Git_Initialized()) || (Choice == "4" && CMD::Is_Git_Initialized()))
         {
             while(1)
             {
+                Navigator::Show_Header("View Settings", {"Git-Buddy", "View Settings"});
                 Menus::View_Settings(GitBuddy_Settings, Choice);
-
-                Add_ons::Margin();
 
                 if(Choice == "Y" || Choice == "y")
                 {
                     while(1)
                     {
-                        Menus::Settings_Menu(Choice);
-
-                        Add_ons::Margin();
+                        Navigator::Show_Header("Settings Menu", {"Git-Buddy", "Settings"});
+                        Menus::Settings_Menu(Choice, GitBuddy_Settings);
 
                         if(Choice == "1")
                         {
@@ -145,8 +159,6 @@ int main()
                             {
                                 Menus::Settings_Menu_01(Choice);
                                 
-                                Add_ons::Margin();
-
                                 if(Choice == "1")
                                 {
                                     break;
@@ -169,9 +181,8 @@ int main()
                                         }
                                         else
                                         {
-                                            Add_ons::Margin();
                                             Add_ons::Invalid();
-                                            Add_ons::Margin();
+                                            Navigator::Pause();
                                         }
                                     }
 
@@ -179,14 +190,19 @@ int main()
 
                                     break;
                                 }
+                                else if(Choice == "0")  // ESC: undo toggle, go back to Settings_Menu
+                                {
+                                    GitBuddy_Settings[0] = "0";
+                                    break;
+                                }
                                 else
                                 {
                                     Add_ons::Invalid();
-                                    Add_ons::Margin();
+                                    Navigator::Pause();
                                 }
                             }
 
-                            break;
+                            if(Choice != "0") break;  // skip outer break when going back
                         }
                         else if(Choice == "2")
                         {
@@ -223,8 +239,6 @@ int main()
                             {
                                 Menus::Settings_Menu_04(Choice);
 
-                                Add_ons::Margin();
-
                                 if(Choice == "1")
                                 {
                                     if(GitBuddy_Settings[4] == "1")
@@ -253,8 +267,6 @@ int main()
                                     {
                                         Menus::Settings_Menu_01(Choice);
 
-                                        Add_ons::Margin();
-
                                         if(Choice == "1")
                                         {
                                             break;
@@ -277,9 +289,8 @@ int main()
                                                 }
                                                 else
                                                 {
-                                                    Add_ons::Margin();
                                                     Add_ons::Invalid();
-                                                    Add_ons::Margin();
+                                                    Navigator::Pause();
                                                 }
                                             }
 
@@ -287,10 +298,15 @@ int main()
 
                                             break;
                                         }
+                                        else if(Choice == "0")  // ESC: undo LCG delay enable, go back
+                                        {
+                                            GitBuddy_Settings[5] = "0";
+                                            break;
+                                        }
                                         else
                                         {
                                             Add_ons::Invalid();
-                                            Add_ons::Margin();
+                                            Navigator::Pause();
                                         }
 
                                         break;
@@ -298,27 +314,29 @@ int main()
 
                                     break;
                                 }
+                                else if(Choice == "0")  // ESC: go back to Settings_Menu
+                                {
+                                    break;
+                                }
                                 else
                                 {
                                     Add_ons::Invalid();
-                                    Add_ons::Margin();
+                                    Navigator::Pause();
                                 }
                             }
 
-                            break;
+                            if(Choice != "0") break;  // skip outer break when going back
                         }
                         else if(Choice == "5")
                         {
                             while(1)
                             {
                                 Menus::Settings_Menu_05(Choice);
-
-                                Add_ons::Margin();
                                 
                                 if(CMD::Is_PWD_Valid(Choice))
                                 {
                                     Add_ons::Invalid();
-                                    Add_ons::Margin();
+                                    Navigator::Pause();
                                 }
                                 else
                                 {
@@ -337,7 +355,7 @@ int main()
                         else
                         {
                             Add_ons::Invalid();
-                            Add_ons:: Margin();
+                            Navigator::Pause();
                         }
                     }
 
@@ -362,7 +380,7 @@ int main()
         else
         {
             Add_ons::Invalid();
-            Add_ons::Margin();
+            Navigator::Pause();
         }
     }
 }

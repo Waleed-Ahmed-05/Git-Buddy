@@ -6,54 +6,54 @@ class Git
 
         static void Initialize()
         {
-            system("git init");
+            system("git init > nul 2>&1");
         }
 
         static void Branch_Default()
         {
-            system("git branch -m main");
+            system("git branch -m main > nul 2>&1");
         }
 
         static void Configure_Username(string Username)
         {
-            system(("git config --local user.name \"" + Username + "\"").c_str());
+            system(("git config --local user.name \"" + Username + "\" > nul 2>&1").c_str());
         }
 
         static void Configure_Email(string Email)
         {
-            system(("git config --local user.email \"" + Email + "\"").c_str());
+            system(("git config --local user.email \"" + Email + "\" > nul 2>&1").c_str());
         }
 
         static void Configure_Repository(string Username, string Repository_Name, string Token)
         {
             if(Token == "NONE" || Token == "none")
             {
-                system(("git remote add origin https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());
+                system(("git remote add origin https://github.com/" + Username + "/" + Repository_Name + ".git > nul 2>&1").c_str());
             }
             else
             {
-                system(("git remote add origin https://" + Token + "@github.com/" + Username + "/" + Repository_Name + ".git").c_str());
+                system(("git remote add origin https://" + Token + "@github.com/" + Username + "/" + Repository_Name + ".git > nul 2>&1").c_str());
             }
         }
 
         static void Pull(string Branch)
         {
-            system(("git pull origin " + Branch).c_str());
+            system(("git pull origin " + Branch + " > nul 2>&1").c_str());
         }
 
         static void Add_All()
         {
-            system("git add .");
+            system("git add . > nul 2>&1");
         }
 
         static void Commit(string Message)
         {
-            system(("git commit -m \"" + Message + "\"").c_str());
+            system(("git commit -m \"" + Message + "\" > nul 2>&1").c_str());
         }
 
         static void Push(string Branch)
         {
-            system(("git push -u origin " + Branch).c_str());
+            system(("git push -u origin " + Branch + " > nul 2>&1").c_str());
         }
 
         static void Get_Git_Branch()
@@ -63,12 +63,12 @@ class Git
 
         static void Clone_Branch_History(string Username, string Repository_Name)
         {
-            system(("git clone --filter=blob:none --no-checkout https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());
+            system(("git clone --filter=blob:none --no-checkout https://github.com/" + Username + "/" + Repository_Name + ".git > nul 2>&1").c_str());
         }
 
         static void Initiate_Checkout(string Repository_Name, string Content, string Branch)
         {
-            system(("cd " + Repository_Name + " && git sparse-checkout init --no-cone && git sparse-checkout set \"" + Content + "\" && git checkout " + Branch).c_str());
+            system(("cd " + Repository_Name + " && git sparse-checkout init --no-cone > nul 2>&1 && git sparse-checkout set \"" + Content + "\" > nul 2>&1 && git checkout " + Branch + " > nul 2>&1").c_str());
         }
 };
 
@@ -78,12 +78,12 @@ class CMD
 
         static void Hide_File(string File_Name)
         {
-            system(("attrib +h " + File_Name).c_str());
+            system(("attrib +h " + File_Name + " > nul 2>&1").c_str());
         }
 
         static void UnHide_File(string File_Name)
         {
-            system(("attrib -h " + File_Name).c_str());
+            system(("attrib -h " + File_Name + " > nul 2>&1").c_str());
         }
 
         static void Pause()
@@ -93,17 +93,17 @@ class CMD
 
         static void Remove_File(string File_Name)
         {
-            system(("del " + File_Name).c_str());
+            system(("del " + File_Name + " > nul 2>&1").c_str());
         }
 
         static void Remove_Directory(string PWD, string Directory_Name)
         {
-            system(("rmdir \"" + PWD + "\\" + Directory_Name + "\" /s /q").c_str());
+            system(("rmdir \"" + PWD + "\\" + Directory_Name + "\" /s /q > nul 2>&1").c_str());
         }
 
         static void Rename_Directory(string PWD, string Old_Directory_Name, string New_Directory_Name)
         {
-            system(("cd \"" + PWD + "\" && RENAME \"" + Old_Directory_Name + "\" \"" + New_Directory_Name + "\"").c_str());
+            system(("cd \"" + PWD + "\" && RENAME \"" + Old_Directory_Name + "\" \"" + New_Directory_Name + "\" > nul 2>&1").c_str());
         }
 
         static bool Check_Network_Connection()
@@ -128,7 +128,7 @@ class CMD
 
         static void Exclude_GBLocal_Files()
         {
-            system("echo GitBuddy_Settings.txt >> .git/info/exclude && echo Main.exe >> .git/info/exclude");
+            system("echo GitBuddy_Settings.txt >> .git/info/exclude && echo Main.exe >> .git/info/exclude > nul 2>&1");
         }
 
         static bool Is_Repository_Valid(string Username, string Repository_Name)
@@ -138,7 +138,7 @@ class CMD
 
         static void Remove_Git_Config_Folder()
         {
-            system("rmdir /s /q .git");
+            system("rmdir /s /q .git > nul 2>&1");
         }
 
         static void Execute_CLI_Command(string Command)
@@ -158,17 +158,17 @@ class CMD
 
         static void Check_Generation_Stack(string PWD)
         {
-            system(("dir " + PWD + " /ad /b 2>nul | find /c /v \"\" > \"Count.txt\"").c_str());
+            system(("dir \"" + PWD + "\" /a:d /b 2>nul | find /c /v \"\" > \"Count.txt\"").c_str());
         }
 
         static void Get_Oldest_Backup_Stack(string PWD)
         {
-            system(("dir " + PWD + "/ad /b /od | findstr /n . | findstr ^1 > \"Oldest.txt\"").c_str());
+            system(("dir \"" + PWD + "\" /a:d /b /o:d 2>nul | findstr /n . | findstr \"^1:\" > \"Oldest.txt\"").c_str());
         }
 
         static void Finish_Checkout(string Repository_Name)
         {
-            system(("cd " + Repository_Name + " && rmdir /s /q .git").c_str());
+            system(("cd " + Repository_Name + " && rmdir /s /q .git > nul 2>&1").c_str());
         }
 
         static void Move_Checkout(string Repository_Name, string PWD)

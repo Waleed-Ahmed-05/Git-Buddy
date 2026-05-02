@@ -8,16 +8,16 @@ class Installation
         {
             if(!CMD::Is_Git_Installed())
             {
-                cout << "\nGit is not installed on your system. Installing Git using winget...\n\n";
+                cout << "\n" << Navigator::PAD << "Git is not installed on your system. Installing Git using winget...\n\n";
 
                 if(!CMD::Install_Git_Via_Winget())
                 {
-                    cout << "\nGit has been successfully installed.\nPlease restart the Git-Buddy to continue.\n";
+                    cout << "\n" << Navigator::PAD << "Git has been successfully installed.\n" << Navigator::PAD << "Please restart the Git-Buddy to continue.\n";
                     CMD::Pause();
                 }
                 else
                 {
-                    cout << "\nFailed to install Git. Please install it manually from https://git-scm.com\n";
+                    cout << "\n" << Navigator::PAD << "Failed to install Git. Please install it manually from https://git-scm.com\n";
                     CMD::Pause();
                     exit(1);
                 }
@@ -33,21 +33,21 @@ class Configuration
         {
             while(Loop)
             {
-                cout << "Enter your GitHub username: ";
+                cout << Navigator::PAD << "Enter your GitHub username: ";
                 getline(cin, Github_Credentials[0]);
 
-                cout << "Enter your GitHub E-mail: ";
+                cout << Navigator::PAD << "Enter your GitHub E-mail: ";
                 getline(cin, Github_Credentials[1]);
 
-                cout << "Enter the name of your GitHub Repository: ";
+                cout << Navigator::PAD << "Enter the name of your GitHub Repository: ";
                 getline(cin, Github_Credentials[2]);
 
-                cout << "Enter your GitHub classic token(Type NONE or none): ";
+                cout << Navigator::PAD << "Enter your GitHub classic token(Type NONE or none): ";
                 getline(cin, Github_Credentials[3]);
 
                 while(Loop)
                 {
-                    cout << "\nDo you wanna re-enter github credenials(Y/N): ";
+                    cout << "\n" << Navigator::PAD << "Do you wanna re-enter github credenials(Y/N): ";
                     getline(cin, Choice);
 
                     if(Choice == "Y" || Choice == "y")
@@ -60,13 +60,10 @@ class Configuration
                     }
                     else
                     {
-                        Add_ons::Margin();
                         Add_ons::Invalid();
-                        Add_ons::Margin();
+                        Navigator::Pause();
                     }
                 }
-
-                Add_ons::Margin();
             }
         }
 
@@ -86,22 +83,21 @@ class Configuration
                 {
                     Git::Pull("main");
 
-                    Add_ons::Margin();
                     Add_ons::Repository_Initialized();
+                    Navigator::Pause();
                 }
                 else
                 {
-                    Add_ons::Margin();
                     Add_ons::No_Respsitory_Initialized();
+                    Navigator::Pause();
                     
                     CMD::Remove_Git_Config_Folder();
                 }
             }
             else
             {
-                Add_ons::Margin();
                 Add_ons::Network_Not_Found();
-                Add_ons::Margin();
+                Navigator::Pause();
             }
         }
 };
