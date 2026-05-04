@@ -77,8 +77,12 @@ class Navigator
         {
             cout << "\r\033[2K";
 
+            // Keep output layout consistent between redraws: always emit two blank lines
+            // then print the toggle on a single centered line using PAD for horizontal padding.
+            cout << "\n\n";
+
             if(Selected == 0)
-                cout << PAD << "\n\n  \033[96m[ >> Yes ]\033[0m   \033[90m[  No  ]\033[0m  "
+                cout << PAD << "  \033[96m[ >> Yes ]\033[0m   \033[90m[  No  ]\033[0m  "
                      << "\033[90m[ \033[93mL/R\033[90m Toggle   \033[93mENTER\033[90m Confirm ]\033[0m" << flush;
             else
                 cout << PAD << "  \033[90m[  Yes  ]\033[0m   \033[96m[ >> No  ]\033[0m  "
@@ -201,7 +205,12 @@ class Navigator
                             Selected = 1;
 
                         if(Prev != Selected)
+                        {
+                            // Toggle rendering occupies two lines (we printed two blank lines
+                            // then one content line). Move cursor up before re-rendering.
+                            cout << "\033[2A";
                             Render_Toggle(Selected);
+                        }
                     }
                     else if(Key == 13)
                     {

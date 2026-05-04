@@ -8,24 +8,24 @@ class Sparsing
         {
             while(Loop)
             {
-                cout << "Enter Repository's Name: ";
+                cout << Navigator::PAD << "Enter Repository's Name: ";
                 getline(cin, Github_Credentials[0]);
 
-                cout << "Provide Repository's Owner Username: ";
+                cout << Navigator::PAD << "Provide Repository's Owner Username: ";
                 getline(cin, Github_Credentials[1]);
 
-                cout << "Provide a directory for checkout: ";
+                cout << Navigator::PAD << "Provide a directory for checkout: ";
                 getline(cin, Github_Credentials[2]);
 
-                cout << "Enter which file(with extension)/folder(name only) to extact: ";
+                cout << Navigator::PAD << "Enter which file(with extension)/folder(name only) to extact: ";
                 getline(cin, Github_Credentials[3]);
 
-                cout << "Enter branch name: ";
+                cout << Navigator::PAD << "Enter branch name: ";
                 getline(cin, Github_Credentials[4]);
 
                 while(Loop)
                 {
-                    cout << "\nDo you wanna re-enter github credenials(Y/N): ";
+                    cout << "\n" << Navigator::PAD << "Do you wanna re-enter github credenials(Y/N): ";
                     getline(cin, Choice);
 
                     if(Choice == "Y" || Choice == "y")
@@ -71,7 +71,7 @@ class Sparsing
                 else
                 {
                     Add_ons::Margin();
-                    Add_ons::No_Respsitory_Initialized();
+                    Add_ons::No_Repository_Found();
                     Add_ons::Margin();
                 }
             }
