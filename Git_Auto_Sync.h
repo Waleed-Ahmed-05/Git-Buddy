@@ -8,8 +8,8 @@ class Termination
 
         static void Terminate_Thread(atomic<bool>& Termination_Status)
         {
-            cout << "Press ANY key to stop Git-Buddy Automation\n\n";
-            
+            cout << "\n" << Navigator::PAD << "Press ANY key to stop Git-Buddy Automation\n\n";
+
             while(Termination_Status) 
             {
                 if(_kbhit())

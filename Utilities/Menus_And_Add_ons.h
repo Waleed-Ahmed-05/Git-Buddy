@@ -222,8 +222,13 @@ class Add_ons
 
         static void No_Respsitory_Initialized()
         {
-            cout << "\n" << Navigator::PAD << "  \033[91m[ERR] NO EXISTING GIT REPOSITORY FOUND\033[0m"
-                 << "\n" << Navigator::PAD << "  \033[90m  ->  Run 'Initialize Git-Buddy' first to set up a repository.\033[0m\n";
+            cout << "\n" << Navigator::PAD << "  \033[91m[ERR] NO EXISTING GIT REPOSITORY FOUND\033[0m";
+                 
+        }
+        static void No_Repository_Found()
+        {
+            cout << "\n" << Navigator::PAD << "  \033[91m[ERR] NO REMOTE REPOSITORY FOUND WITH THESE CREDENTIALS\033[0m";
+                 
         }
 
         static void No_Automation_Found()

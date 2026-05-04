@@ -153,7 +153,7 @@ class CMD
 
         static void Generate_Copy(string PWD, string Time_Stamp)
         {
-            system(("robocopy . \"" + PWD + "\\" + Time_Stamp + "\" /MIR /Z /J /NS /NP /NC /NJH /NDL /MT:5 /NFL /W:20 /R:3 /XF \"GitBuddy_Settings.txt\" \"Main.exe\" /XD .git").c_str());
+            system(("robocopy . \"" + PWD + "\\" + Time_Stamp + "\" /MIR /Z /J /NS /NP /NC /NJH /NDL /MT:5 /NFL /W:20 /R:3 /XF \"GitBuddy_Settings.txt\" \"Main.exe\" /XD .git > nul 2>&1").c_str());
         }
 
         static void Check_Generation_Stack(string PWD)
