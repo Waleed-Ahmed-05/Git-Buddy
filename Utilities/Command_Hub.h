@@ -68,7 +68,7 @@ class Git
 
         static void Initiate_Checkout(string Repository_Name, string Content, string Branch)
         {
-            system(("cd " + Repository_Name + " && git sparse-checkout init --no-cone > nul 2>&1 && git sparse-checkout set \"" + Content + "\" > nul 2>&1 && git checkout " + Branch + " > nul 2>&1").c_str());
+            system(("cd " + Repository_Name + " && git sparse-checkout init --no-cone > nul 2>&1 && git sparse-checkout set " + Content + " > nul 2>&1 && git checkout " + Branch + " > nul 2>&1").c_str());
         }
 };
 
