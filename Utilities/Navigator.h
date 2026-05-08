@@ -62,15 +62,18 @@ class Navigator
                 cout << "\r\033[2K";
 
                 if(i == Selected)
+                {
                     cout << PAD << "  \033[96m>>\033[0m \033[97m" << Options[i] << "\033[0m\n";
+                }
                 else
+                {
                     cout << PAD << "  \033[90m  \033[0m " << Options[i] << "\n";
+                }
             }
 
             cout << "\r\033[2K\n";
 
-            cout << "\r\033[2K" << PAD << "  \033[90m[ \033[93mUP/DN\033[90m Navigate   \033[93mENTER\033[90m Select"
-                 << "   \033[93mESC\033[90m Go Back ]\033[0m" << flush;
+            cout << "\r\033[2K" << PAD << "  \033[90m[ \033[93mUP/DN\033[90m Navigate   \033[93mENTER\033[90m Select" << "   \033[93mESC\033[90m Go Back ]\033[0m" << flush;
         }
 
         static void Render_Toggle(int Selected)
@@ -82,11 +85,13 @@ class Navigator
             cout << "\n\n";
 
             if(Selected == 0)
-                cout << PAD << "  \033[96m[ >> Yes ]\033[0m   \033[90m[  No  ]\033[0m  "
-                     << "\033[90m[ \033[93mL/R\033[90m Toggle   \033[93mENTER\033[90m Confirm ]\033[0m" << flush;
+            {
+                cout << PAD << "  \033[96m[ >> Yes ]\033[0m   \033[90m[  No  ]\033[0m  " << "\033[90m[ \033[93mL/R\033[90m Toggle   \033[93mENTER\033[90m Confirm ]\033[0m" << flush;
+            }
             else
-                cout << PAD << "  \033[90m[  Yes  ]\033[0m   \033[96m[ >> No  ]\033[0m  "
-                     << "\033[90m[ \033[93mL/R\033[90m Toggle   \033[93mENTER\033[90m Confirm ]\033[0m" << flush;
+            {
+                cout << PAD << "  \033[90m[  Yes  ]\033[0m   \033[96m[ >> No  ]\033[0m  " << "\033[90m[ \033[93mL/R\033[90m Toggle   \033[93mENTER\033[90m Confirm ]\033[0m" << flush;
+            }
         }
 
     public:
@@ -97,7 +102,11 @@ class Navigator
 
             for(int i = 0; i < (int)Crumbs.size(); i++)
             {
-                if(i > 0) cout << " > ";
+                if(i > 0) 
+                {
+                    cout << " > ";
+                }
+
                 cout << "[ " << Crumbs[i] << " ]";
             }
 
@@ -111,8 +120,9 @@ class Navigator
             Print_Logo();
 
             if(!Breadcrumb.empty())
+            {
                 Print_Breadcrumb(Breadcrumb);
-
+            }
             if(!Title.empty())
             {
                 cout << "\n" << PAD << "  \033[90m----------------------------------------------------\033[0m\n";
@@ -121,9 +131,7 @@ class Navigator
             }
         }
 
-        static int Arrow_Menu(const vector<string>& Options,
-                              const string&          Title,
-                              const vector<string>&  Breadcrumb = {})
+        static int Arrow_Menu(const vector<string>& Options, const string& Title, const vector<string>&  Breadcrumb = {})
         {
             Show_Header(Title, Breadcrumb);
 
@@ -151,9 +159,13 @@ class Navigator
                         int Prev    = Selected;
 
                         if(Special == 72) // Up arrow
+                        {
                             Selected = (Selected - 1 + Total) % Total;
+                        }
                         else if(Special == 80) // Down arrow
+                        {
                             Selected = (Selected + 1) % Total;
+                        }
 
                         if(Prev != Selected)
                         {
@@ -172,8 +184,7 @@ class Navigator
             }
         }
 
-        static bool Arrow_Toggle(const string&         Question,
-                                 const vector<string>& Breadcrumb = {})
+        static bool Arrow_Toggle(const string&         Question, const vector<string>& Breadcrumb = {})
         {
             Show_Header(Question, Breadcrumb);
 
@@ -200,9 +211,13 @@ class Navigator
                         int Prev    = Selected;
 
                         if(Special == 75 || Special == 72)
+                        {
                             Selected = 0;
+                        }
                         else if(Special == 77 || Special == 80)
+                        {
                             Selected = 1;
+                        }
 
                         if(Prev != Selected)
                         {

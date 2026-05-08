@@ -54,9 +54,7 @@ class Menus
                     : "\033[90m[  OFF]\033[0m";
             };
 
-            cout << Navigator::PAD << "  Auto Push           " << Badge(GitBuddy_Settings[0])
-                 << "  \033[90mDelay: " << GitBuddy_Settings[1]
-                 << (GitBuddy_Settings[1] == "1" ? " min" : " mins") << "\033[0m\n";
+            cout << Navigator::PAD << "  Auto Push           " << Badge(GitBuddy_Settings[0]) << "  \033[90mDelay: " << GitBuddy_Settings[1] << (GitBuddy_Settings[1] == "1" ? " min" : " mins") << "\033[0m\n";
 
             cout << Navigator::PAD << "  Instant Pull        " << Badge(GitBuddy_Settings[2]) << "\n";
 
@@ -64,9 +62,7 @@ class Menus
 
             cout << Navigator::PAD << "  Local Copy (Push)   " << Badge(GitBuddy_Settings[4]) << "\n";
 
-            cout << Navigator::PAD << "  Local Copy (Delay)  " << Badge(GitBuddy_Settings[5])
-                 << "  \033[90mDelay: " << GitBuddy_Settings[6]
-                 << (GitBuddy_Settings[6] == "1" ? " min" : " mins") << "\033[0m\n";
+            cout << Navigator::PAD << "  Local Copy (Delay)  " << Badge(GitBuddy_Settings[5]) << "  \033[90mDelay: " << GitBuddy_Settings[6] << (GitBuddy_Settings[6] == "1" ? " min" : " mins") << "\033[0m\n";
 
             cout << Navigator::PAD << "  Backup PWD          \033[90m" << GitBuddy_Settings[7] << "\033[0m\n";
 
@@ -108,8 +104,7 @@ class Menus
                 tmp.push_back(string("Auto Push            ") + OnOff(0) + "  \033[90mDelay: " + S[1] + (S[1]=="1"?" min":" mins") + "\033[0m");
                 tmp.push_back(string("Instant Pull         ") + OnOff(2));
                 tmp.push_back(string("Commit Message       \033[90m\"") + S[3] + "\"\033[0m");
-                tmp.push_back(string("Local Copy           ") + ((S[4]=="1"||S[5]=="1") ? string("\033[92m[* ON ]\033[0m") : string("\033[90m[  OFF]\033[0m"))
-                                               + "  \033[90m" + (S[4]=="1"?"with Push":"with Delay") + "\033[0m");
+                tmp.push_back(string("Local Copy           ") + ((S[4]=="1"||S[5]=="1") ? string("\033[92m[* ON ]\033[0m") : string("\033[90m[  OFF]\033[0m")) + "  \033[90m" + (S[4]=="1"?"with Push":"with Delay") + "\033[0m");
                 tmp.push_back(string("Backup PWD           \033[90m") + S[7] + "\033[0m");
                 tmp.push_back(string("Go Back to View Settings"));
                 Options = tmp;
@@ -255,10 +250,7 @@ class Add_ons
             string border(width, '=');
 
             cout << "\n" << Navigator::PAD << "  \033[90m+" << border << "+\033[0m\n";
-            cout << Navigator::PAD << "  \033[90m|\033[0m" << string(pad, ' ')
-                 << "\033[96m" << Title << "\033[0m"
-                 << string(width - pad - (int)Title.size(), ' ')
-                 << "\033[90m|\033[0m\n";
+            cout << Navigator::PAD << "  \033[90m|\033[0m" << string(pad, ' ') << "\033[96m" << Title << "\033[0m" << string(width - pad - (int)Title.size(), ' ') << "\033[90m|\033[0m\n";
             cout << Navigator::PAD << "  \033[90m+" << border << "+\033[0m\n";
         }
 };

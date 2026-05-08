@@ -61,14 +61,10 @@ int main()
             };
 
             cout << "\n" << Navigator::PAD << "  Active Automations:\n\n";
-            cout << Navigator::PAD << "  Auto Push           " << Badge(GitBuddy_Settings[0])
-                 << "  \033[90mDelay: " << GitBuddy_Settings[1]
-                 << (GitBuddy_Settings[1] == "1" ? " min" : " mins") << "\033[0m\n";
+            cout << Navigator::PAD << "  Auto Push           " << Badge(GitBuddy_Settings[0]) << "  \033[90mDelay: " << GitBuddy_Settings[1] << (GitBuddy_Settings[1] == "1" ? " min" : " mins") << "\033[0m\n";
             cout << Navigator::PAD << "  Instant Pull        " << Badge(GitBuddy_Settings[2]) << "\n";
             cout << Navigator::PAD << "  Local Copy (Push)   " << Badge(GitBuddy_Settings[4]) << "\n";
-            cout << Navigator::PAD << "  Local Copy (Delay)  " << Badge(GitBuddy_Settings[5])
-                 << "  \033[90mDelay: " << GitBuddy_Settings[6]
-                 << (GitBuddy_Settings[6] == "1" ? " min" : " mins") << "\033[0m\n";
+            cout << Navigator::PAD << "  Local Copy (Delay)  " << Badge(GitBuddy_Settings[5]) << "  \033[90mDelay: " << GitBuddy_Settings[6] << (GitBuddy_Settings[6] == "1" ? " min" : " mins") << "\033[0m\n";
             cout << Navigator::PAD << "  Backup PWD          \033[90m" << GitBuddy_Settings[7] << "\033[0m\n\n";
 
             if(GitBuddy_Settings[7] == "NO_PWD_DEFINED" && (GitBuddy_Settings[4] == "1" || GitBuddy_Settings[5] == "1"))
