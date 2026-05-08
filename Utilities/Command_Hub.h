@@ -38,22 +38,22 @@ class Git
 
         static void Pull(string Branch)
         {
-            system(("git pull origin " + Branch + " > nul 2>&1").c_str());
+            system(("git pull origin " + Branch).c_str());
         }
 
         static void Add_All()
         {
-            system("git add . > nul 2>&1");
+            system("git add .");
         }
 
         static void Commit(string Message)
         {
-            system(("git commit -m \"" + Message + "\" > nul 2>&1").c_str());
+            system(("git commit -m \"" + Message + "\"").c_str());
         }
 
         static void Push(string Branch)
         {
-            system(("git push -u origin " + Branch + " > nul 2>&1").c_str());
+            system(("git push -u origin " + Branch).c_str());
         }
 
         static void Get_Git_Branch()

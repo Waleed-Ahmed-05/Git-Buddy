@@ -55,7 +55,7 @@ class Automation
                 {
                     if(GitBuddy_Settings[0] == "1" && GitBuddy_Settings[2] == "1")
                     {
-                        Git::Pull("main"); // LP-Gangster: Check this out
+                        Git::Pull(Branch);
                         Git::Add_All();
                         Git::Commit(GitBuddy_Settings[3]);
 
@@ -84,7 +84,7 @@ class Automation
                     }
                     else if(GitBuddy_Settings[2] == "1" && GitBuddy_Settings[0] == "0")
                     {
-                        Git::Pull("main"); // LP-Gangster: Check this out
+                        Git::Pull(Branch);
 
                         for(int i = 0; i < 100 && Termination_Status; i++)
                         {
