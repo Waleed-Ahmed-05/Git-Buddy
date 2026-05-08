@@ -17,7 +17,7 @@ class Settings
                 GitBuddy_Settings[4] = "0";
                 GitBuddy_Settings[5] = "0";
                 GitBuddy_Settings[6] = "30";
-                GitBuddy_Settings[7] = "NO PWD DEFINED";
+                GitBuddy_Settings[7] = "NO_PWD_DEFINED";
 
                 ofstream Writing_To_Settings_File("GitBuddy_Settings.txt");
 

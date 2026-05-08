@@ -16,4 +16,4 @@
 
 using namespace std;
 
-#include "Navigator.h"             // arrow menus, toggle, breadcrumb, CLI history
+#include "Navigator.h"             // arrow menus, toggle, breadcrumb

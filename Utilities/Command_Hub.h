@@ -143,27 +143,27 @@ class CMD
 
         static void Execute_CLI_Command(string Command)
         {
-            system(Command.c_str());
+            system((Command).c_str());
         }
 
         static bool Is_PWD_Valid(string PWD)
         {
-            return system(("cd " + PWD + " > nul 2>&1").c_str());
+            return system(("cd /d \"" + PWD + "\"").c_str());
         }
 
         static void Generate_Copy(string PWD, string Time_Stamp)
         {
-            system(("robocopy . \"" + PWD + "\\" + Time_Stamp + "\" /MIR /Z /J /NS /NP /NC /NJH /NDL /MT:5 /NFL /W:20 /R:3 /XF \"GitBuddy_Settings.txt\" \"Main.exe\" /XD .git > nul 2>&1").c_str());
+            system(("robocopy . \"" + PWD + "\\" + Time_Stamp + "\" /MIR /Z /J /NS /NP /NC /NJH /NDL /MT:5 /NFL /W:20 /R:3 /XF \"GitBuddy_Settings.txt\" \"Main.exe\" /XD .git").c_str());
         }
 
         static void Check_Generation_Stack(string PWD)
         {
-            system(("dir \"" + PWD + "\" /a:d /b 2>nul | find /c /v \"\" > \"Count.txt\"").c_str());
+            system(("\"dir \"" + PWD + "\" /a:d /b 2>nul | find /c /v \"\" > Count.txt\"").c_str());
         }
 
         static void Get_Oldest_Backup_Stack(string PWD)
         {
-            system(("dir \"" + PWD + "\" /a:d /b /o:d 2>nul | findstr /n . | findstr \"^1:\" > \"Oldest.txt\"").c_str());
+            system(("\"dir \"" + PWD + "\" /a:d /b /o:d 2>nul | findstr /n . | findstr \"^1:\" > Oldest.txt\"").c_str());
         }
 
         static void Finish_Checkout(string Repository_Name)

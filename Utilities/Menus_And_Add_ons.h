@@ -138,7 +138,7 @@ class Menus
             int Result = Navigator::Arrow_Menu(
                 Options,
                 "What do you wanna do?",
-                {"Git-Buddy", "Settings", "Auto Push"}
+                {"Git-Buddy", "Settings", "Local Copy Generation"}
             );
 
             if(Result == -1)

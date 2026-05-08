@@ -71,7 +71,7 @@ int main()
                  << (GitBuddy_Settings[6] == "1" ? " min" : " mins") << "\033[0m\n";
             cout << Navigator::PAD << "  Backup PWD          \033[90m" << GitBuddy_Settings[7] << "\033[0m\n\n";
 
-            if(GitBuddy_Settings[7] == "NO PWD DEFINED" && (GitBuddy_Settings[4] == "1" || GitBuddy_Settings[5] == "1"))
+            if(GitBuddy_Settings[7] == "NO_PWD_DEFINED" && (GitBuddy_Settings[4] == "1" || GitBuddy_Settings[5] == "1"))
             {
                 Add_ons::Invalid_PWD();
                 Navigator::Pause();
