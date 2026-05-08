@@ -128,7 +128,7 @@ class CMD
 
         static void Exclude_GBLocal_Files()
         {
-            system("echo GitBuddy_Settings.txt >> .git/info/exclude && echo Main.exe >> .git/info/exclude > nul 2>&1");
+            system("echo GitBuddy_Settings.txt >> .git/info/exclude && echo Main.exe >> .git/info/exclude");
         }
 
         static bool Is_Repository_Valid(string Username, string Repository_Name)
