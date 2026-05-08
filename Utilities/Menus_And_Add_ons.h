@@ -117,9 +117,13 @@ class Menus
             );
 
             if(Result == -1)
+            {
                 Choice = "6";
+            }
             else
+            {
                 Choice = to_string(Result + 1);
+            }
         }
 
         static void Settings_Menu_01(string& Choice)
@@ -147,9 +151,13 @@ class Menus
             cout << "\n" << Navigator::PAD << "  \033[97mEnter your desired delay duration for ";
 
             if(Status)
+            {
                 cout << "git push\033[0m: ";
+            }
             else
+            {
                 cout << "local copy generation\033[0m: ";
+            }
 
             getline(cin, Choice);
         }
