@@ -8,7 +8,7 @@ class Termination
 
         static void Terminate_Thread(atomic<bool>& Termination_Status)
         {
-            cout << "\n" << Navigator::PAD << "Press ANY key to stop Git-Buddy Automation\n\n";
+            cout << "\n" << Navigator::PAD << "  Press ANY key to stop Git-Buddy Automation\n\n";
 
             while(Termination_Status) 
             {
@@ -55,7 +55,7 @@ class Automation
                 {
                     if(GitBuddy_Settings[0] == "1" && GitBuddy_Settings[2] == "1")
                     {
-                        Git::Pull(Branch);
+                        Git::Pull("main");
                         Git::Add_All();
                         Git::Commit(GitBuddy_Settings[3]);
 
@@ -84,7 +84,7 @@ class Automation
                     }
                     else if(GitBuddy_Settings[2] == "1" && GitBuddy_Settings[0] == "0")
                     {
-                        Git::Pull(Branch);
+                        Git::Pull("main");
 
                         for(int i = 0; i < 100 && Termination_Status; i++)
                         {

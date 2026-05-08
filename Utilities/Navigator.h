@@ -27,7 +27,7 @@ class Navigator
         }
 
     public:
-        static constexpr const char* PAD = "                                   ";
+        static constexpr const char* PAD = "";
 
         static void Pause()
         {
@@ -43,8 +43,8 @@ class Navigator
                  << "\n"
                  << PAD << "   _____ _____ _______      ____  _    _ _____  _______      \n"
                  << PAD << "  / ____|_   _|__   __|    |  _ \\| |  | |  __ \\|  __ \\ \\   / / \n"
-                 << PAD << " | |  __  | |    | |       | |_) | |  | | |  | | |  | \\ \\_/ /  \n"
-                 << PAD << " | | |_ | | |    | |       |  _ <| |  | | |  | | |  | |\\   /   \n"
+                 << PAD << " | |  __  | |    | | _____ | |_) | |  | | |  | | |  | \\ \\_/ /  \n"
+                 << PAD << " | | |_ | | |    | ||_____||  _ <| |  | | |  | | |  | |\\   /   \n"
                  << PAD << " | |__| |_| |_   | |       | |_) | |__| | |__| | |__| | | |    \n"
                  << PAD << "  \\_____|_____|  |_|       |____/ \\____/|_____/|_____/  |_|    \n"
                  << "\033[0m"
@@ -150,9 +150,9 @@ class Navigator
                         int Special = _getch();
                         int Prev    = Selected;
 
-                        if(Special == 72)
+                        if(Special == 72) // Up arrow
                             Selected = (Selected - 1 + Total) % Total;
-                        else if(Special == 80)
+                        else if(Special == 80) // Down arrow
                             Selected = (Selected + 1) % Total;
 
                         if(Prev != Selected)

@@ -33,21 +33,21 @@ class Configuration
         {
             while(Loop)
             {
-                cout << Navigator::PAD << "Enter your GitHub username: ";
+                cout << Navigator::PAD << "  Enter your GitHub username: ";
                 getline(cin, Github_Credentials[0]);
 
-                cout << Navigator::PAD << "Enter your GitHub E-mail: ";
+                cout << Navigator::PAD << "  Enter your GitHub E-mail: ";
                 getline(cin, Github_Credentials[1]);
 
-                cout << Navigator::PAD << "Enter the name of your GitHub Repository: ";
+                cout << Navigator::PAD << "  Enter the name of your GitHub Repository: ";
                 getline(cin, Github_Credentials[2]);
 
-                cout << Navigator::PAD << "Enter your GitHub classic token(Type NONE or none): ";
+                cout << Navigator::PAD << "  Enter your GitHub classic token(Type NONE or none): ";
                 getline(cin, Github_Credentials[3]);
 
                 while(Loop)
                 {
-                    cout << "\n" << Navigator::PAD << "Do you wanna re-enter github credenials(Y/N): ";
+                    cout << "\n" << Navigator::PAD << "  Do you wanna re-enter github credenials(Y/N): ";
                     getline(cin, Choice);
 
                     if(Choice == "Y" || Choice == "y")
