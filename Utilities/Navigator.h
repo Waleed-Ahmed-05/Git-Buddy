@@ -41,7 +41,7 @@ class Navigator
         {
             cout << "\033[96m"
                  << "\n"
-                 << PAD << "   _____ _____ _______      ____  _    _ _____  _______      __\n"
+                 << PAD << "   _____ _____ _______      ____  _    _ _____  _______     __\n"
                  << PAD << "  / ____|_   _|__   __|    |  _ \\| |  | |  __ \\|  __ \\ \\   / / \n"
                  << PAD << " | |  __  | |    | | _____ | |_) | |  | | |  | | |  | \\ \\_/ /  \n"
                  << PAD << " | | |_ | | |    | ||_____||  _ <| |  | | |  | | |  | |\\   /   \n"
@@ -73,7 +73,7 @@ class Navigator
 
             cout << "\r\033[2K\n";
 
-            cout << "\r\033[2K" << PAD << "  \033[90m[ \033[93mUP/DN\033[90m Navigate   \033[93mENTER\033[90m Select" << "   \033[93mESC\033[90m Go Back ]\033[0m" << flush;
+            cout << "\r\033[2K" << PAD << "  \033[90m[ \033[93mUP/DN\033[90m Navigate   \033[93mENTER\033[90m Select ]\033[0m" << flush;
         }
 
         static void Render_Toggle(int Selected)
@@ -148,12 +148,7 @@ class Navigator
                 {
                     int Key = _getch();
 
-                    if(Key == 27)
-                    {
-                        cout << "\033[?25h\n";
-                        return -1;
-                    }
-                    else if(Key == 0 || Key == 224)
+                    if(Key == 0 || Key == 224)
                     {
                         int Special = _getch();
                         int Prev    = Selected;
@@ -200,12 +195,7 @@ class Navigator
                 {
                     int Key = _getch();
 
-                    if(Key == 27)
-                    {
-                        cout << "\033[?25h\n";
-                        return false;
-                    }
-                    else if(Key == 0 || Key == 224)
+                    if(Key == 0 || Key == 224)
                     {
                         int Special = _getch();
                         int Prev    = Selected;
