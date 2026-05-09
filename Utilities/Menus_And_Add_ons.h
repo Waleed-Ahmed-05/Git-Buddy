@@ -16,7 +16,7 @@ class Menus
                     "Configure Github",
                     "Use CLI",
                     "Use Repo Sparser",
-                    "View Settings",
+                    "Settings",
                     "Exit"
                 };
             }
@@ -27,7 +27,7 @@ class Menus
                     "Initialize Git-Buddy",
                     "Use CLI",
                     "Use Repo Sparser",
-                    "View Settings",
+                    "Settings",
                     "Exit"
                 };
             }
@@ -46,9 +46,9 @@ class Menus
             vector<string> Options;
             Options.push_back(string("Auto Push            ") + OnOff(0) + "  \033[90mDelay: " + S[1] + (S[1]=="1"?" min":" mins") + "\033[0m");
             Options.push_back(string("Instant Pull         ") + OnOff(2));
-            Options.push_back(string("Commit Message       \033[90m\"") + S[3] + "\"\033[0m");
-            Options.push_back(string("Local Copy           ") + ((S[4]=="1"||S[5]=="1") ? string("\033[92m[* ON ]\033[0m") : string("\033[31m[- OFF]\033[0m")) + "  \033[90m" + (S[4]=="1"?"with Push":"with Delay") + "\033[0m");
-            Options.push_back(string("Backup PWD           \033[90m") + S[7] + "\033[0m");
+            Options.push_back(string("Commit Message         \033[90m\"") + S[3] + "\"\033[0m");
+            Options.push_back(string("Local Copy             ") + ((S[4]=="1"||S[5]=="1") ? string("\033[92m[* ON ]\033[0m") : string("\033[31m[- OFF]\033[0m")) + "  \033[90m" + (S[4]=="1"?"with Push":"with Delay") + "\033[0m");
+            Options.push_back(string("Backup PWD             \033[90m") + S[7] + "\033[0m");
             Options.push_back(string("Go Back to Main Menu"));
 
             int Result = Navigator::Arrow_Menu(

@@ -10,7 +10,6 @@
 
 int main()
 {
-    
     SetConsoleOutputCP(65001);
     SetConsoleCP(65001);
     string Choice;
@@ -62,7 +61,7 @@ int main()
                     : "\033[31m[- OFF]\033[0m";
             };
 
-            cout << "\n" << Navigator::PAD << "  Active Automations:\n\n";
+            cout << Navigator::PAD << "  Active Automations:\n\n";
             cout << Navigator::PAD << "  Auto Push           " << Badge(GitBuddy_Settings[0]) << "  \033[90mDelay: " << GitBuddy_Settings[1] << (GitBuddy_Settings[1] == "1" ? " min" : " mins") << "\033[0m\n";
             cout << Navigator::PAD << "  Instant Pull        " << Badge(GitBuddy_Settings[2]) << "\n";
             cout << Navigator::PAD << "  Local Copy (Push)   " << Badge(GitBuddy_Settings[4]) << "\n";

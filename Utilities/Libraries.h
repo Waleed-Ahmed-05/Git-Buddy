@@ -1,6 +1,6 @@
 #pragma once
 
-#define NOMINMAX                   // prevent windows.h from defining min/max macros
+#define NOMINMAX
 
 #include <iostream>
 #include <vector>
@@ -16,4 +16,4 @@
 
 using namespace std;
 
-#include "Navigator.h"             // arrow menus, toggle, breadcrumb
+#include "Navigator.h"
