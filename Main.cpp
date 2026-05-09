@@ -1,0 +1,368 @@
+#include "Utilities/Libraries.h"
+#include "Utilities/Command_Hub.h"
+#include "Utilities/Menus_And_Add_ons.h"
+#include "Utilities/Installation_And_Configuration.h"
+#include "Utilities/Settings.h"
+
+#include "Git_Auto_Sync.h"
+#include "Local_Copy_Generation.h"
+#include "Repo_Sparser.h"
+
+int main()
+{
+    string Choice;
+
+    int Counter = 0;
+
+    bool Loop = true;
+
+    vector<string> Github_Credentials(5);
+    vector<string> GitBuddy_Settings(8);
+
+    Installation::Ensure_Git_Installation();
+
+    atomic<bool> Termination_Status{true};
+
+    Settings::Create_Settings_File(GitBuddy_Settings, Loop);
+
+    if(Loop)
+    {
+        Settings::Read_Settings_File(GitBuddy_Settings, Choice, Counter);
+    }
+
+    while(1)
+    {
+        Menus::Main_Menu(Choice);
+
+        Add_ons::Margin();
+
+        if(Choice == "1")
+        {
+            if(GitBuddy_Settings[7] == "NO PWD DEFINED" && (GitBuddy_Settings[4] == "1" || GitBuddy_Settings[5] == "1"))
+            {
+                Add_ons::Invalid_PWD();
+                Add_ons::Margin();
+            }
+            else if(CMD::Is_Git_Initialized() && (GitBuddy_Settings[0] == "1" || GitBuddy_Settings[2] == "1"))
+            {
+                Termination_Status = true;
+                
+                thread Terminator([&Termination_Status](){Termination::Terminate_Thread(Termination_Status);});
+                Terminator.detach();
+
+                if(GitBuddy_Settings[5] == "1" && GitBuddy_Settings[4] == "0")
+                {
+                    thread LCG([](vector<string> GitBuddy_Settings, string Choice, int Counter, atomic<bool>& Termination_Status){Automation::LCG_Thread(GitBuddy_Settings, Choice, Counter, Termination_Status);}, GitBuddy_Settings, Choice, Counter, ref(Termination_Status));
+                    LCG.detach();
+                }
+
+                Automation::Git_Auto_Sync(GitBuddy_Settings, Termination_Status, Counter, Choice);
+            }
+            else if(GitBuddy_Settings[5] == "1" && GitBuddy_Settings[4] == "0" && GitBuddy_Settings[0] == "0")
+            {
+                Termination_Status = true;
+                
+                thread Terminator([&Termination_Status](){Termination::Terminate_Thread(Termination_Status);});
+                Terminator.detach();
+
+                Automation::LCG_Thread(GitBuddy_Settings, Choice, Counter, Termination_Status);
+            }
+            else if(GitBuddy_Settings[0] == "0" && GitBuddy_Settings[2] == "0" && (GitBuddy_Settings[4] == "0" || GitBuddy_Settings[5] == "0"))
+            {
+                Add_ons::No_Automation_Found();
+                Add_ons::Margin();
+            }
+            else
+            {
+                Add_ons::No_Respsitory_Initialized();
+                Add_ons::Margin();
+            }
+        }
+        else if(Choice == "2" && !CMD::Is_Git_Initialized())
+        {
+            Loop = true;
+
+            Configuration::Get_GitHub_Credentials(Github_Credentials, Choice, Loop);
+            Configuration::Configure_Github(Github_Credentials);
+
+            Add_ons::Margin();
+        }
+        else if((Choice == "3" && !CMD::Is_Git_Initialized()) || (Choice == "2" && CMD::Is_Git_Initialized()))
+        {
+            while(1)
+            {
+                Menus::Get_CLI_Command(Choice);
+
+                if(Choice == "exit")
+                {
+                    Add_ons::Margin();
+
+                    break;
+                }
+                else
+                {
+                    CMD::Execute_CLI_Command(Choice);
+                }
+            }
+        }
+        else if((Choice == "4" && !CMD::Is_Git_Initialized()) || (Choice == "3" && CMD::Is_Git_Initialized()))
+        {
+            Loop = true;
+
+            Sparsing::Configure_Data_Sparser(Github_Credentials, Choice, Loop);
+            Sparsing::Initialize_Data_Sparser(Github_Credentials);
+
+            Add_ons::Margin();
+        }
+        else if((Choice == "5" && !CMD::Is_Git_Initialized()) || (Choice == "4" && CMD::Is_Git_Initialized()))
+        {
+            while(1)
+            {
+                Menus::View_Settings(GitBuddy_Settings, Choice);
+
+                Add_ons::Margin();
+
+                if(Choice == "Y" || Choice == "y")
+                {
+                    while(1)
+                    {
+                        Menus::Settings_Menu(Choice);
+
+                        Add_ons::Margin();
+
+                        if(Choice == "1")
+                        {
+                            if(GitBuddy_Settings[0] == "0")
+                            {
+                                GitBuddy_Settings[0] = "1";
+                            }
+                            else
+                            {
+                                GitBuddy_Settings[0] = "0";
+                            }
+                            
+                            while(GitBuddy_Settings[0] == "1")
+                            {
+                                Menus::Settings_Menu_01(Choice);
+                                
+                                Add_ons::Margin();
+
+                                if(Choice == "1")
+                                {
+                                    break;
+                                }
+                                else if(Choice == "2")
+                                {
+                                    while(1)
+                                    {
+                                        Menus::Settings_Sub_Menu_01(Choice, true);
+
+                                        Choice.erase(remove(Choice.begin(), Choice.end(), ' '), Choice.end());
+
+                                        istringstream Is_Integer(Choice);
+
+                                        Is_Integer >> Counter;
+
+                                        if(!Is_Integer.fail() && Is_Integer.eof())
+                                        {
+                                            break;
+                                        }
+                                        else
+                                        {
+                                            Add_ons::Margin();
+                                            Add_ons::Invalid();
+                                            Add_ons::Margin();
+                                        }
+                                    }
+
+                                    GitBuddy_Settings[1] = Choice;
+
+                                    break;
+                                }
+                                else
+                                {
+                                    Add_ons::Invalid();
+                                    Add_ons::Margin();
+                                }
+                            }
+
+                            break;
+                        }
+                        else if(Choice == "2")
+                        {
+                            if(GitBuddy_Settings[2] == "0")
+                            {
+                                GitBuddy_Settings[2] = "1";
+                            }
+                            else
+                            {
+                                GitBuddy_Settings[2] = "0";
+                            }
+
+                            break;
+                        }
+                        else if(Choice == "3")
+                        {
+                            Menus::Settings_Menu_03(Choice);
+
+                            GitBuddy_Settings[3] = Choice;
+
+                            break;
+                        }
+                        else if(Choice == "4")
+                        {
+                            if(GitBuddy_Settings[4] == "1" || GitBuddy_Settings[5] == "1")
+                            {
+                                GitBuddy_Settings[4] = "0";
+                                GitBuddy_Settings[5] = "0";
+
+                                break;
+                            }
+                            
+                            while(GitBuddy_Settings[4] == "0" && GitBuddy_Settings[5] == "0")
+                            {
+                                Menus::Settings_Menu_04(Choice);
+
+                                Add_ons::Margin();
+
+                                if(Choice == "1")
+                                {
+                                    if(GitBuddy_Settings[4] == "1")
+                                    {
+                                        GitBuddy_Settings[4] = "0";
+                                    }
+                                    else
+                                    {
+                                        GitBuddy_Settings[4] = "1";
+                                    }
+
+                                    break;
+                                }
+                                else if(Choice == "2")
+                                {
+                                    if(GitBuddy_Settings[5] == "1")
+                                    {
+                                        GitBuddy_Settings[5] = "0";
+                                    }
+                                    else
+                                    {
+                                        GitBuddy_Settings[5] = "1";
+                                    }
+
+                                    while(GitBuddy_Settings[5] == "1")
+                                    {
+                                        Menus::Settings_Menu_01(Choice);
+
+                                        Add_ons::Margin();
+
+                                        if(Choice == "1")
+                                        {
+                                            break;
+                                        }
+                                        else if(Choice == "2")
+                                        {
+                                            while(1)
+                                            {
+                                                Menus::Settings_Sub_Menu_01(Choice, false);
+
+                                                Choice.erase(remove(Choice.begin(), Choice.end(), ' '), Choice.end());
+
+                                                istringstream Is_Integer(Choice);
+
+                                                Is_Integer >> Counter;
+
+                                                if(!Is_Integer.fail() && Is_Integer.eof())
+                                                {
+                                                    break;
+                                                }
+                                                else
+                                                {
+                                                    Add_ons::Margin();
+                                                    Add_ons::Invalid();
+                                                    Add_ons::Margin();
+                                                }
+                                            }
+
+                                            GitBuddy_Settings[6] = Choice;
+
+                                            break;
+                                        }
+                                        else
+                                        {
+                                            Add_ons::Invalid();
+                                            Add_ons::Margin();
+                                        }
+
+                                        break;
+                                    }
+
+                                    break;
+                                }
+                                else
+                                {
+                                    Add_ons::Invalid();
+                                    Add_ons::Margin();
+                                }
+                            }
+
+                            break;
+                        }
+                        else if(Choice == "5")
+                        {
+                            while(1)
+                            {
+                                Menus::Settings_Menu_05(Choice);
+
+                                Add_ons::Margin();
+                                
+                                if(CMD::Is_PWD_Valid(Choice))
+                                {
+                                    Add_ons::Invalid();
+                                    Add_ons::Margin();
+                                }
+                                else
+                                {
+                                    break;
+                                }
+                            }
+
+                            GitBuddy_Settings[7] = Choice;
+
+                            break;
+                        }
+                        else if(Choice == "6")
+                        {
+                            break;
+                        }
+                        else
+                        {
+                            Add_ons::Invalid();
+                            Add_ons:: Margin();
+                        }
+                    }
+
+                }
+                else if(Choice == "N" || Choice == "n")
+                {
+                    break;
+                }
+                else
+                {
+                    Add_ons::Invalid();
+                    Add_ons::Margin();
+                }
+            }
+            
+            Settings::Update_Settings_File(GitBuddy_Settings);
+        }
+        else if((Choice == "6" && !CMD::Is_Git_Initialized()) || (Choice == "5" && CMD::Is_Git_Initialized()))
+        {
+            break;
+        }
+        else
+        {
+            Add_ons::Invalid();
+            Add_ons::Margin();
+        }
+    }
+}

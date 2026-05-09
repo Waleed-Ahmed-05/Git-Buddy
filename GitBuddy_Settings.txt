@@ -1,0 +1,8 @@
+Auto Push Enabled: 1
+Auto Push Delay: 1
+Instant Pull Enabled: 0
+Git Commit Message: Pushed via Git-Buddy
+Local Copy Generation with Push: 0
+Local Copy Generation Enabled: 0
+Local Copy Generation Delay: 30
+Local Copy Generation PWD: NO PWD DEFINED

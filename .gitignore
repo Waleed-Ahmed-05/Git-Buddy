@@ -1,0 +1,16 @@
+# Visual Studio temporary files
+.vs/
+*.ipch
+*.db
+*.opendb
+*.VC.db
+*.suo
+*.user
+*.sln.docstates
+*.vs
+# Build outputs
+
+out/
+build/
+bin/
+obj/
