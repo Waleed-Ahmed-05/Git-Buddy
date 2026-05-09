@@ -235,7 +235,7 @@ Commit Message: Auto-committed by Git-Buddy
 | `Local Copy Generation Enabled` | Automatic backups | 0=OFF, 1=ON |
 | `Backup Location` | Where to store backups | Any valid path |
 
-### Advanced Configuration
+### Advanced Configuration (Coming Soon)
 
 #### Custom Commit Messages
 ```txt
