@@ -286,7 +286,7 @@ Backup Format: Date_{YYYY}_{MM}_{DD}_Time_{HH}_{MM}_{SS}
 
 ## 🗺️ Roadmap & Future Plans
 
-### 🚀 Coming Soon (2024-2025)
+### 🚀 Coming Soon (2026-2027)
 
 #### 🌐 Cross-Platform Support
 - **🐧 Linux Port**: Native Linux version with apt/yum integration
