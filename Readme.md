@@ -280,7 +280,7 @@ Backup Format: Date_{YYYY}_{MM}_{DD}_Time_{HH}_{MM}_{SS}
 3. Check extraction directory permissions
 
 ### Getting Help
-- 📧 **Email Support**: Contact [LP-Gangster](waah805@gmail.com) directly
+- 📧 **Email Support**: Contact LP-Gangster directly
 - 🐛 **Bug Reports**: [GitHub Issues](https://github.com/LP-Gangster/Git-Buddy/issues)
 - 💬 **Feature Requests**: [GitHub Discussions](https://github.com/LP-Gangster/Git-Buddy/discussions)
 
@@ -355,9 +355,9 @@ Maintained with ❤️ by LP-Gangster
 ## 📞 Support & Contact
 
 - **👨‍💻 Developer**: LP-Gangster
-- **📧 Email**: [Contact Form](mailto:contact@git-buddy.dev)
+- **📧 Email**: [Contact Form](mailto:Waah805@gmail.com)
 - **🐙 GitHub**: [LP-Gangster](https://github.com/LP-Gangster)
-- **💬 Discord**: [Join our community](https://discord.gg/git-buddy)
+- **💬 Discord**: [Join our community](https://discord.gg/git-buddy) (Coming Soon)
 
 ---
 
