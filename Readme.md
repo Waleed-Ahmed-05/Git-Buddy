@@ -279,12 +279,6 @@ Backup Format: Date_{YYYY}_{MM}_{DD}_Time_{HH}_{MM}_{SS}
 2. Use double quotes for paths with spaces
 3. Check extraction directory permissions
 
-### Debug Mode
-Enable detailed logging for troubleshooting:
-```bash
-GitBuddy.exe --debug
-```
-
 ### Getting Help
 - 📧 **Email Support**: Contact LP-Gangster directly
 - 🐛 **Bug Reports**: [GitHub Issues](https://github.com/LP-Gangster/Git-Buddy/issues)
