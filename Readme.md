@@ -257,6 +257,7 @@ Backup Format: Date_{YYYY}_{MM}_{DD}_Time_{HH}_{MM}_{SS}
 
 #### ❌ Automation Not Starting
 **Cause**: Repository not initialized or network issues
+
 **Solution**:
 1. Ensure you're in a Git repository (`git init` if needed)
 2. Check internet connection for remote operations
@@ -264,6 +265,7 @@ Backup Format: Date_{YYYY}_{MM}_{DD}_Time_{HH}_{MM}_{SS}
 
 #### ❌ Backup Creation Fails
 **Cause**: Invalid backup path or insufficient permissions
+
 **Solution**:
 1. Choose a different backup location in settings
 2. Ensure write permissions to the chosen directory
@@ -271,6 +273,7 @@ Backup Format: Date_{YYYY}_{MM}_{DD}_Time_{HH}_{MM}_{SS}
 
 #### ❌ Repo Sparser Extraction Issues
 **Cause**: Invalid repository URL or path syntax
+
 **Solution**:
 1. Verify repository exists and is public
 2. Use double quotes for paths with spaces
