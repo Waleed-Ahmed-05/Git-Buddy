@@ -57,7 +57,9 @@ int main()
 
             // Briefly display what automations are enabled before starting
             auto Badge = [](const string& val) -> string {
-                return (val == "1") ? "\033[92m[* ON ]\033[0m" : "\033[90m[  OFF]\033[0m";
+                return (val == "1")
+                    ? "\033[92m[* ON ]\033[0m"
+                    : "\033[31m[- OFF]\033[0m";
             };
 
             cout << "\n" << Navigator::PAD << "  Active Automations:\n\n";
@@ -146,222 +148,58 @@ int main()
         {
             while(1)
             {
-                Navigator::Show_Header("View Settings", {"Git-Buddy", "View Settings"});
-                Menus::View_Settings(GitBuddy_Settings, Choice);
+                Navigator::Show_Header("Settings Menu", {"Git-Buddy", "Settings"});
+                Menus::Settings_Menu(Choice, GitBuddy_Settings);
 
-                if(Choice == "Y" || Choice == "y")
+                if(Choice == "1")
                 {
-                    while(1)
+                    if(GitBuddy_Settings[0] == "0")
                     {
-                        Navigator::Show_Header("Settings Menu", {"Git-Buddy", "Settings"});
-                        Menus::Settings_Menu(Choice, GitBuddy_Settings);
-
+                        GitBuddy_Settings[0] = "1";
+                    }
+                    else
+                    {
+                        GitBuddy_Settings[0] = "0";
+                    }
+                    
+                    while(GitBuddy_Settings[0] == "1")
+                    {
+                        Menus::Settings_Menu_01(Choice);
+                        
                         if(Choice == "1")
                         {
-                            if(GitBuddy_Settings[0] == "0")
-                            {
-                                GitBuddy_Settings[0] = "1";
-                            }
-                            else
-                            {
-                                GitBuddy_Settings[0] = "0";
-                            }
-                            
-                            while(GitBuddy_Settings[0] == "1")
-                            {
-                                Menus::Settings_Menu_01(Choice);
-                                
-                                if(Choice == "1")
-                                {
-                                    break;
-                                }
-                                else if(Choice == "2")
-                                {
-                                    while(1)
-                                    {
-                                        Menus::Settings_Sub_Menu_01(Choice, true);
-
-                                        Choice.erase(remove(Choice.begin(), Choice.end(), ' '), Choice.end());
-
-                                        istringstream Is_Integer(Choice);
-
-                                        Is_Integer >> Counter;
-
-                                        if(!Is_Integer.fail() && Is_Integer.eof())
-                                        {
-                                            break;
-                                        }
-                                        else
-                                        {
-                                            Add_ons::Invalid();
-                                            Navigator::Pause();
-                                        }
-                                    }
-
-                                    GitBuddy_Settings[1] = Choice;
-
-                                    break;
-                                }
-                                else if(Choice == "0")  // ESC: undo toggle, go back to Settings_Menu
-                                {
-                                    GitBuddy_Settings[0] = "0";
-                                    break;
-                                }
-                                else
-                                {
-                                    Add_ons::Invalid();
-                                    Navigator::Pause();
-                                }
-                            }
-
-                            if(Choice != "0") break;  // skip outer break when going back
+                            break;
                         }
                         else if(Choice == "2")
                         {
-                            if(GitBuddy_Settings[2] == "0")
-                            {
-                                GitBuddy_Settings[2] = "1";
-                            }
-                            else
-                            {
-                                GitBuddy_Settings[2] = "0";
-                            }
-
-                            break;
-                        }
-                        else if(Choice == "3")
-                        {
-                            Menus::Settings_Menu_03(Choice);
-
-                            GitBuddy_Settings[3] = Choice;
-
-                            break;
-                        }
-                        else if(Choice == "4")
-                        {
-                            if(GitBuddy_Settings[4] == "1" || GitBuddy_Settings[5] == "1")
-                            {
-                                GitBuddy_Settings[4] = "0";
-                                GitBuddy_Settings[5] = "0";
-
-                                break;
-                            }
-                            
-                            while(GitBuddy_Settings[4] == "0" && GitBuddy_Settings[5] == "0")
-                            {
-                                Menus::Settings_Menu_04(Choice);
-
-                                if(Choice == "1")
-                                {
-                                    if(GitBuddy_Settings[4] == "1")
-                                    {
-                                        GitBuddy_Settings[4] = "0";
-                                    }
-                                    else
-                                    {
-                                        GitBuddy_Settings[4] = "1";
-                                    }
-
-                                    break;
-                                }
-                                else if(Choice == "2")
-                                {
-                                    if(GitBuddy_Settings[5] == "1")
-                                    {
-                                        GitBuddy_Settings[5] = "0";
-                                    }
-                                    else
-                                    {
-                                        GitBuddy_Settings[5] = "1";
-                                    }
-
-                                    while(GitBuddy_Settings[5] == "1")
-                                    {
-                                        Menus::Settings_Menu_01(Choice);
-
-                                        if(Choice == "1")
-                                        {
-                                            break;
-                                        }
-                                        else if(Choice == "2")
-                                        {
-                                            while(1)
-                                            {
-                                                Menus::Settings_Sub_Menu_01(Choice, false);
-
-                                                Choice.erase(remove(Choice.begin(), Choice.end(), ' '), Choice.end());
-
-                                                istringstream Is_Integer(Choice);
-
-                                                Is_Integer >> Counter;
-
-                                                if(!Is_Integer.fail() && Is_Integer.eof())
-                                                {
-                                                    break;
-                                                }
-                                                else
-                                                {
-                                                    Add_ons::Invalid();
-                                                    Navigator::Pause();
-                                                }
-                                            }
-
-                                            GitBuddy_Settings[6] = Choice;
-
-                                            break;
-                                        }
-                                        else if(Choice == "0")  // ESC: undo LCG delay enable, go back
-                                        {
-                                            GitBuddy_Settings[5] = "0";
-                                            break;
-                                        }
-                                        else
-                                        {
-                                            Add_ons::Invalid();
-                                            Navigator::Pause();
-                                        }
-
-                                        break;
-                                    }
-
-                                    break;
-                                }
-                                else if(Choice == "0")  // ESC: go back to Settings_Menu
-                                {
-                                    break;
-                                }
-                                else
-                                {
-                                    Add_ons::Invalid();
-                                    Navigator::Pause();
-                                }
-                            }
-
-                            if(Choice != "0") break;  // skip outer break when going back
-                        }
-                        else if(Choice == "5")
-                        {
                             while(1)
                             {
-                                Menus::Settings_Menu_05(Choice);
-                                
-                                if(CMD::Is_PWD_Valid(Choice))
+                                Menus::Settings_Sub_Menu_01(Choice, true);
+
+                                Choice.erase(remove(Choice.begin(), Choice.end(), ' '), Choice.end());
+
+                                istringstream Is_Integer(Choice);
+
+                                Is_Integer >> Counter;
+
+                                if(!Is_Integer.fail() && Is_Integer.eof())
+                                {
+                                    break;
+                                }
+                                else
                                 {
                                     Add_ons::Invalid();
                                     Navigator::Pause();
                                 }
-                                else
-                                {
-                                    break;
-                                }
                             }
 
-                            GitBuddy_Settings[7] = Choice;
+                            GitBuddy_Settings[1] = Choice;
 
                             break;
                         }
-                        else if(Choice == "6")
+                        else if(Choice == "0")  // ESC: undo toggle, go back to Settings_Menu
                         {
+                            GitBuddy_Settings[0] = "0";
                             break;
                         }
                         else
@@ -370,16 +208,144 @@ int main()
                             Navigator::Pause();
                         }
                     }
-
                 }
-                else if(Choice == "N" || Choice == "n")
+                else if(Choice == "2")
+                {
+                    if(GitBuddy_Settings[2] == "0")
+                    {
+                        GitBuddy_Settings[2] = "1"; // fixed missing assignment here, although original code had it correctly
+                    }
+                    else
+                    {
+                        GitBuddy_Settings[2] = "0";
+                    }
+                }
+                else if(Choice == "3")
+                {
+                    Menus::Settings_Menu_03(Choice);
+
+                    GitBuddy_Settings[3] = Choice;
+                }
+                else if(Choice == "4")
+                {
+                    if(GitBuddy_Settings[4] == "1" || GitBuddy_Settings[5] == "1")
+                    {
+                        GitBuddy_Settings[4] = "0";
+                        GitBuddy_Settings[5] = "0";
+                    }
+                    else
+                    {
+                        while(GitBuddy_Settings[4] == "0" && GitBuddy_Settings[5] == "0")
+                        {
+                            Menus::Settings_Menu_04(Choice);
+
+                            if(Choice == "1")
+                            {
+                                if(GitBuddy_Settings[4] == "1")
+                                {
+                                    GitBuddy_Settings[4] = "0";
+                                }
+                                else
+                                {
+                                    GitBuddy_Settings[4] = "1";
+                                }
+
+                                break;
+                            }
+                            else if(Choice == "2")
+                            {
+                                if(GitBuddy_Settings[5] == "1")
+                                {
+                                    GitBuddy_Settings[5] = "0";
+                                }
+                                else
+                                {
+                                    GitBuddy_Settings[5] = "1";
+                                }
+
+                                while(GitBuddy_Settings[5] == "1")
+                                {
+                                    Menus::Settings_Menu_01(Choice);
+
+                                    if(Choice == "1")
+                                    {
+                                        break;
+                                    }
+                                    else if(Choice == "2")
+                                    {
+                                        while(1)
+                                        {
+                                            Menus::Settings_Sub_Menu_01(Choice, false);
+
+                                            Choice.erase(remove(Choice.begin(), Choice.end(), ' '), Choice.end());
+
+                                            istringstream Is_Integer(Choice);
+
+                                            Is_Integer >> Counter;
+
+                                            if(!Is_Integer.fail() && Is_Integer.eof())
+                                            {
+                                                break;
+                                            }
+                                            else
+                                            {
+                                                Add_ons::Invalid();
+                                                Navigator::Pause();
+                                            }
+                                        }
+
+                                        GitBuddy_Settings[6] = Choice;
+
+                                        
+                                        break;
+                                    }
+                                    else
+                                    {
+                                        Add_ons::Invalid();
+                                        Navigator::Pause();
+                                    }
+
+                                    break;
+                                }
+
+                                
+                                break;
+                            }
+                            else
+                            {
+                                Add_ons::Invalid();
+                                Navigator::Pause();
+                            }
+                        }
+                    }
+                }
+                else if(Choice == "5")
+                {
+                    while(1)
+                    {
+                        Menus::Settings_Menu_05(Choice);
+                        
+                        if(CMD::Is_PWD_Valid(Choice))
+                        {
+                            Add_ons::Invalid();
+                            Navigator::Pause();
+                        }
+                        else
+                        {
+                            break;
+                        }
+                    }
+
+                    GitBuddy_Settings[7] = Choice;
+                }
+                else if(Choice == "6")
                 {
                     break;
                 }
                 else
                 {
                     Add_ons::Invalid();
-                    Add_ons::Margin();
+                    Navigator::Pause();
                 }
             }
             

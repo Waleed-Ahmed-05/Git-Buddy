@@ -32,83 +32,24 @@ class Menus
                 };
             }
 
-            int Result = -1;
-
-            while(Result == -1)    // loop on ESC - there is nowhere to go back to
-            {
-                Result = Navigator::Arrow_Menu(Options, "What do you wanna do?", {"Git-Buddy"});
-            }
+            int Result = Navigator::Arrow_Menu(Options, "What do you wanna do?", {"Git-Buddy"});
 
             Choice = to_string(Result + 1);
         }
 
-        static void View_Settings(vector<string> GitBuddy_Settings, string& Choice)
-        {
-            cout << "\n" << Navigator::PAD << "  \033[90m----------------------------------------------------\033[0m\n";
-            cout << Navigator::PAD << "  \033[96mActive Configuration\033[0m\n";
-            cout << Navigator::PAD << "  \033[90m----------------------------------------------------\033[0m\n\n";
-
-            auto Badge = [](const string& val) -> string {
-                return (val == "1")
-                    ? "\033[92m[* ON ]\033[0m"
-                    : "\033[90m[  OFF]\033[0m";
-            };
-
-            cout << Navigator::PAD << "  Auto Push           " << Badge(GitBuddy_Settings[0]) << "  \033[90mDelay: " << GitBuddy_Settings[1] << (GitBuddy_Settings[1] == "1" ? " min" : " mins") << "\033[0m\n";
-
-            cout << Navigator::PAD << "  Instant Pull        " << Badge(GitBuddy_Settings[2]) << "\n";
-
-            cout << Navigator::PAD << "  Commit Message      \033[90m\"" << GitBuddy_Settings[3] << "\"\033[0m\n";
-
-            cout << Navigator::PAD << "  Local Copy (Push)   " << Badge(GitBuddy_Settings[4]) << "\n";
-
-            cout << Navigator::PAD << "  Local Copy (Delay)  " << Badge(GitBuddy_Settings[5]) << "  \033[90mDelay: " << GitBuddy_Settings[6] << (GitBuddy_Settings[6] == "1" ? " min" : " mins") << "\033[0m\n";
-
-            cout << Navigator::PAD << "  Backup PWD          \033[90m" << GitBuddy_Settings[7] << "\033[0m\n";
-
-            cout << "\n" << Navigator::PAD << "  \033[90m----------------------------------------------------\033[0m\n\n";
-
-            bool Result = Navigator::Arrow_Toggle(
-                "Do you wanna change current settings?",
-                {"Git-Buddy", "Settings"}
-            );
-
-            Choice = Result ? "Y" : "N";
-        }
-
-        static void Settings_Menu(string& Choice, const vector<string>& S = {})
+        static void Settings_Menu(string& Choice, const vector<string>& S)
         {
             auto OnOff = [&](int idx) -> string {
-                if(S.empty()) return "";
-                return (S[idx] == "1") ? "  \033[92m[* ON ]\033[0m" : "  \033[90m[  OFF]\033[0m";
+                return (S[idx] == "1") ? "  \033[92m[* ON ]\033[0m" : "  \033[31m[- OFF]\033[0m";
             };
 
             vector<string> Options;
-
-            if(S.empty())
-            {
-                vector<string> tmp =
-                {
-                    "Enable/Disable Auto Push",
-                    "Enable/Disable Instant Pull",
-                    "Change Git Commit Message",
-                    "Enable/Disable Local Copy Generation",
-                    "Change Local Copy Generation PWD",
-                    "Go Back to View Settings"
-                };
-                Options = tmp;
-            }
-            else
-            {
-                vector<string> tmp;
-                tmp.push_back(string("Auto Push            ") + OnOff(0) + "  \033[90mDelay: " + S[1] + (S[1]=="1"?" min":" mins") + "\033[0m");
-                tmp.push_back(string("Instant Pull         ") + OnOff(2));
-                tmp.push_back(string("Commit Message       \033[90m\"") + S[3] + "\"\033[0m");
-                tmp.push_back(string("Local Copy           ") + ((S[4]=="1"||S[5]=="1") ? string("\033[92m[* ON ]\033[0m") : string("\033[90m[  OFF]\033[0m")) + "  \033[90m" + (S[4]=="1"?"with Push":"with Delay") + "\033[0m");
-                tmp.push_back(string("Backup PWD           \033[90m") + S[7] + "\033[0m");
-                tmp.push_back(string("Go Back to View Settings"));
-                Options = tmp;
-            }
+            Options.push_back(string("Auto Push            ") + OnOff(0) + "  \033[90mDelay: " + S[1] + (S[1]=="1"?" min":" mins") + "\033[0m");
+            Options.push_back(string("Instant Pull         ") + OnOff(2));
+            Options.push_back(string("Commit Message       \033[90m\"") + S[3] + "\"\033[0m");
+            Options.push_back(string("Local Copy           ") + ((S[4]=="1"||S[5]=="1") ? string("\033[92m[* ON ]\033[0m") : string("\033[31m[- OFF]\033[0m")) + "  \033[90m" + (S[4]=="1"?"with Push":"with Delay") + "\033[0m");
+            Options.push_back(string("Backup PWD           \033[90m") + S[7] + "\033[0m");
+            Options.push_back(string("Go Back to Main Menu"));
 
             int Result = Navigator::Arrow_Menu(
                 Options,
@@ -116,14 +57,7 @@ class Menus
                 {"Git-Buddy", "Settings"}
             );
 
-            if(Result == -1)
-            {
-                Choice = "6";
-            }
-            else
-            {
-                Choice = to_string(Result + 1);
-            }
+            Choice = to_string(Result + 1);
         }
 
         static void Settings_Menu_01(string& Choice)
@@ -140,10 +74,7 @@ class Menus
                 {"Git-Buddy", "Settings", "Local Copy Generation"}
             );
 
-            if(Result == -1)
-                Choice = "0";
-            else
-                Choice = to_string(Result + 1);
+            Choice = to_string(Result + 1);
         }
 
         static void Settings_Sub_Menu_01(string& Choice, bool Status)
@@ -182,10 +113,7 @@ class Menus
                 {"Git-Buddy", "Settings", "Local Copy Generation"}
             );
 
-            if(Result == -1)
-                Choice = "0";
-            else
-                Choice = to_string(Result + 1);
+            Choice = to_string(Result + 1);
         }
 
         static void Settings_Menu_05(string& Choice)
