@@ -1,0 +1,168 @@
+# Updated CMakeLists.txt with AI Integration
+# This shows how to properly configure the project with AI Services
+
+cmake_minimum_required(VERSION 3.10)
+project(GitBuddy)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED True)
+
+# ============================================================================
+# Find Required Packages
+# ============================================================================
+
+# CURL for HTTP requests (required for AI API calls)
+find_package(CURL REQUIRED)
+if(CURL_FOUND)
+    message(STATUS "CURL found: ${CURL_LIBRARIES}")
+else()
+    message(FATAL_ERROR "CURL not found. Install via vcpkg: vcpkg install curl:x64-windows")
+endif()
+
+# nlohmann/json for JSON parsing (header-only, but we verify it exists)
+# If using vcpkg: vcpkg install nlohmann-json:x64-windows
+find_package(nlohmann_json 3.2.0 QUIET)
+if(NOT nlohmann_json_FOUND)
+    message(WARNING "nlohmann_json not found via find_package. Assuming header-only installation.")
+    # Header-only, just need includes
+endif()
+
+# ============================================================================
+# ImGui Setup
+# ============================================================================
+
+set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/imgui")
+
+set(IMGUI_SOURCES
+    ${IMGUI_DIR}/imgui.cpp
+    ${IMGUI_DIR}/imgui_demo.cpp
+    ${IMGUI_DIR}/imgui_draw.cpp
+    ${IMGUI_DIR}/imgui_tables.cpp
+    ${IMGUI_DIR}/imgui_widgets.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_win32.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_dx11.cpp
+)
+
+# ============================================================================
+# AI Services
+# ============================================================================
+
+set(AI_SERVICES_SOURCES
+    AI_Services/ApiClient.cpp
+    AI_Services/GeminiAI.cpp
+    AI_Services/GitChangeAnalyzer.cpp
+    AI_Services/AISettings.cpp
+    AI_Services/AIIntegrationService.cpp
+)
+
+# ============================================================================
+# Main Project Sources
+# ============================================================================
+
+set(PROJECT_SOURCES
+    GuiMain.cpp
+    # Add other source files as needed
+)
+
+# ============================================================================
+# Create Executable
+# ============================================================================
+
+add_executable(GitBuddy 
+    ${PROJECT_SOURCES} 
+    ${IMGUI_SOURCES}
+    ${AI_SERVICES_SOURCES}
+)
+
+# ============================================================================
+# Include Directories
+# ============================================================================
+
+target_include_directories(GitBuddy PRIVATE
+    "${CMAKE_CURRENT_SOURCE_DIR}"
+    "${IMGUI_DIR}"
+    "${IMGUI_DIR}/backends"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AI_Services"
+)
+
+# If nlohmann_json was found by find_package, it will be included automatically
+# Otherwise, ensure the header is in the include path
+if(nlohmann_json_FOUND)
+    target_link_libraries(GitBuddy PRIVATE nlohmann_json::nlohmann_json)
+endif()
+
+# ============================================================================
+# Link Libraries
+# ============================================================================
+
+# Windows/DirectX libraries
+target_link_libraries(GitBuddy PRIVATE 
+    d3d11 
+    d3dcompiler 
+    dwmapi
+    user32
+    shell32
+    ole32
+)
+
+# CURL for HTTP requests
+target_link_libraries(GitBuddy PRIVATE CURL::libcurl)
+
+# ============================================================================
+# Compiler Flags
+# ============================================================================
+
+if(MSVC)
+    # Visual Studio specific flags
+    target_compile_options(GitBuddy PRIVATE /W4 /std:c++17)
+
+    # Disable deprecation warnings for Windows API
+    target_compile_definitions(GitBuddy PRIVATE 
+        _CRT_SECURE_NO_WARNINGS
+        _WINSOCK_DEPRECATED_NO_WARNINGS
+    )
+else()
+    # Other compilers
+    target_compile_options(GitBuddy PRIVATE -Wall -Wextra -std=c++17)
+endif()
+
+# ============================================================================
+# Post-build Steps (optional)
+# ============================================================================
+
+# Create output directory for generated docs
+add_custom_command(TARGET GitBuddy POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/Generated_Docs"
+    COMMENT "Creating Generated_Docs directory"
+)
+
+# ============================================================================
+# Installation (optional)
+# ============================================================================
+
+install(TARGETS GitBuddy RUNTIME DESTINATION bin)
+
+# ============================================================================
+# Summary
+# ============================================================================
+
+message(STATUS "")
+message(STATUS "=== Git Buddy Configuration Summary ===")
+message(STATUS "CMake Version: ${CMAKE_VERSION}")
+message(STATUS "C++ Standard: ${CMAKE_CXX_STANDARD}")
+message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
+message(STATUS "")
+message(STATUS "Components:")
+message(STATUS "  - ImGui: Included")
+message(STATUS "  - DirectX 11: Windows only")
+message(STATUS "  - CURL: ${CURL_FOUND} (${CURL_LIBRARIES})")
+message(STATUS "  - nlohmann/json: ${nlohmann_json_FOUND}")
+message(STATUS "  - AI Services: Enabled")
+message(STATUS "")
+message(STATUS "To build:")
+message(STATUS "  mkdir build && cd build")
+message(STATUS "  cmake -G \"Ninja\" -DCMAKE_BUILD_TYPE=Release ..")
+message(STATUS "  ninja")
+message(STATUS "")
+message(STATUS "=== Setup Complete ===")
+message(STATUS "")

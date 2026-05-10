@@ -31,17 +31,21 @@
 #include "Local_Copy_Generation.h"
 #include "Repo_Sparser.h"
 
+// AI Integration Includes
+#include "AI_Services/AIIntegrationService.h"
+#include "AI_Services/AISettings.h"
+
 
 // ============================================================================
 // Application State
 // ============================================================================
 
 struct AppState {
-    // Selected view: 0 = start, 1 = repo parser, 2 = settings, 3 = configure github
+    // Selected view: 0 = start, 1 = repo parser, 2 = settings, 3 = configure github, 4 = AI features
     int selected_view = 2; 
 
     // Git Buddy Settings (Backend Data)
-    std::vector<std::string> settings = std::vector<std::string>(10); // increased for branch pull setting
+    std::vector<std::string> settings = std::vector<std::string>(10);
     std::vector<std::string> github_credentials = std::vector<std::string>(5);
 
     std::atomic<bool> termination_status{true};
@@ -86,10 +90,24 @@ struct AppState {
     char new_branch_name[128] = "";
     char remote_name[128] = "";
     char remote_url[512] = "";
+    
     // Animation states
     float anim_timer = 1.0f;
     int prev_view = 2;
     float sidebar_anim = 0.0f;
+    
+    // ===== AI FEATURES =====
+    char ai_api_key[512] = "";
+    bool ai_initialized = false;
+    std::string ai_status_message = "";
+    bool ai_operation_running = false;
+    std::mutex ai_mutex; // Protects ai_status_message, generated_doc_preview, ai_operation_running
+    
+    // Documentation generation
+    int doc_generation_type = 0; // 0=Full, 1=Commit, 2=Staged
+    char target_file[256] = "";
+    char commit_hash[256] = "";
+    std::string generated_doc_preview = "";
 };
 
 AppState g_state;
@@ -165,6 +183,7 @@ void RenderMenuBar() {
             ImGui::Separator();
             if (ImGui::MenuItem("Increase Font Size", "Ctrl+=")) {}
             if (ImGui::MenuItem("Decrease Font Size", "Ctrl+-")) {}
+
             ImGui::EndMenu();
         }
 
@@ -319,6 +338,7 @@ void RenderSidebarTabs() {
     RenderNavButton("Start Git Buddy", 0);
     RenderNavButton("Use Repo Parser", 1);
     RenderNavButton("Settings", 2);
+    RenderNavButton("🤖 AI Features", 4);
 }
 
 // ============================================================================
@@ -578,9 +598,53 @@ void RenderDiffViewer() {
 
         ImGui::Dummy(ImVec2(0.0f, 20.0f));
         ImGui::Text("Automated Commit Message:");
+        ImGui::SameLine(340.0f);
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.00f, 0.60f, 0.75f, 0.25f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.00f, 0.75f, 0.88f, 0.50f));
+        bool ai_busy = g_state.ai_operation_running;
+        if (ai_busy) ImGui::BeginDisabled();
+        if (ImGui::Button(ai_busy ? "Generating..." : "\xE2\x9C\xA8 Generate via AI", ImVec2(170, 0)))
+        {
+            if (!AIIntegrationService::IsInitialized()) {
+                std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                g_state.ai_status_message = "\xE2\x9C\x97 Please configure API key in the AI Features tab first!";
+            } else {
+                {
+                    std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                    g_state.ai_operation_running = true;
+                    g_state.ai_status_message = "\xE2\x8C\x9B Generating commit message...";
+                }
+                std::cout << "[Settings] Triggering AI commit message generation...\n";
+                std::thread([&]() {
+                    std::string msg = AIIntegrationService::GenerateCommitMessage(g_state.current_branch);
+                    std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                    if (msg.find("[ERROR]") == std::string::npos && msg.find("[INFO]") == std::string::npos) {
+                        strncpy_s(g_state.commit_message_buf, sizeof(g_state.commit_message_buf),
+                            msg.c_str(), sizeof(g_state.commit_message_buf) - 1);
+                        g_state.settings[3] = g_state.commit_message_buf;
+                        Settings::Update_Settings_File(g_state.settings);
+                        g_state.ai_status_message = "\xE2\x9C\x93 Commit message generated!";
+                    } else {
+                        g_state.ai_status_message = msg;
+                    }
+                    g_state.ai_operation_running = false;
+                }).detach();
+            }
+        }
+        if (ai_busy) ImGui::EndDisabled();
+        ImGui::PopStyleColor(2);
+
         if (ImGui::InputTextMultiline("##commitmsg", g_state.commit_message_buf, sizeof(g_state.commit_message_buf), ImVec2(800, 80))) {
             g_state.settings[3] = g_state.commit_message_buf;
             changed = true;
+        }
+
+        // Show AI status inline if it has a message
+        if (!g_state.ai_status_message.empty()) {
+            bool is_ok = (g_state.ai_status_message.find("\xE2\x9C\x93") != std::string::npos);
+            bool is_pending = (g_state.ai_status_message.find("\xE2\x8C\x9B") != std::string::npos);
+            ImVec4 col = is_ok ? ImVec4(0.0f,1.0f,0.4f,1.0f) : is_pending ? ImVec4(1.0f,0.85f,0.0f,1.0f) : ImVec4(1.0f,0.3f,0.3f,1.0f);
+            ImGui::TextColored(col, "%s", g_state.ai_status_message.c_str());
         }
 
         if (changed) {
@@ -770,6 +834,330 @@ void RenderDiffViewer() {
             g_state.selected_view = 0; // Switch to logs
         }
 
+        ImGui::PopStyleVar();
+        ImGui::EndGroup();
+
+    } else if (g_state.selected_view == 4) {
+        // ===== AI FEATURES VIEW =====
+        ImGui::SetCursorPos(ImVec2(40, 40));
+        ImGui::SetWindowFontScale(1.8f);
+        ImGui::TextUnformatted("🤖 AI-Powered Features");
+        ImGui::SetWindowFontScale(1.0f);
+        
+        ImGui::Dummy(ImVec2(0.0f, 20.0f));
+        ImGui::SetCursorPosX(60);
+        ImGui::BeginGroup();
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(15, 15));
+        
+        // ===== SECTION 1: API KEY CONFIGURATION =====
+        ImGui::SetWindowFontScale(1.4f);
+        ImGui::TextUnformatted("📌 1. Configure Gemini API");
+        ImGui::SetWindowFontScale(1.0f);
+        
+        ImGui::TextWrapped("Get your FREE API key at: https://ai.google.dev/");
+        ImGui::Dummy(ImVec2(0.0f, 5.0f));
+        
+        ImGui::SetNextItemWidth(400);
+        if (ImGui::InputTextWithHint("##aikey", "Paste Gemini API Key here (free tier)", 
+            g_state.ai_api_key, sizeof(g_state.ai_api_key), 
+            ImGuiInputTextFlags_Password))
+        {
+            // Validate API key format (starts with AIza)
+            if (strlen(g_state.ai_api_key) > 30 && strncmp(g_state.ai_api_key, "AIza", 4) == 0) {
+                ImGui::SameLine();
+                ImGui::TextColored(ImVec4(0, 1, 0, 1), "✓ Valid format");
+            }
+        }
+        
+        ImGui::SameLine();
+        if (ImGui::Button("Save Key", ImVec2(100, 0)))
+        {
+            if (strlen(g_state.ai_api_key) < 30) {
+                g_state.ai_status_message = "✗ API key is too short!";
+            } else if (strncmp(g_state.ai_api_key, "AIza", 4) != 0) {
+                g_state.ai_status_message = "✗ API key should start with 'AIza'";
+            } else {
+                AISettings::Initialize();
+                if (AISettings::SetGeminiApiKey(g_state.ai_api_key))
+                {
+                    if (AIIntegrationService::Initialize(g_state.ai_api_key))
+                    {
+                        g_state.ai_status_message = "✓ API Key saved and verified!";
+                        g_state.ai_initialized = true;
+                        std::cout << "[GUI] AI initialized successfully!\n";
+                    }
+                    else
+                    {
+                        g_state.ai_status_message = "✗ Failed to initialize AI service.";
+                    }
+                }
+            }
+        }
+        
+        if (!g_state.ai_status_message.empty())
+        {
+            // UTF-8 safe check: "✓" = 0xE2 0x9C 0x93, "⌛" starts with 0xE2 too - use find()
+            bool is_success = (g_state.ai_status_message.find("\xE2\x9C\x93") != std::string::npos); // UTF-8 for ✓
+            bool is_pending = (g_state.ai_status_message.find("\xE2\x8C\x9B") != std::string::npos); // UTF-8 for ⌛
+            ImVec4 color = is_success ? ImVec4(0.0f, 1.0f, 0.4f, 1.0f)
+                         : is_pending ? ImVec4(1.0f, 0.85f, 0.0f, 1.0f)
+                                      : ImVec4(1.0f, 0.3f, 0.3f, 1.0f);
+            ImGui::TextColored(color, "%s", g_state.ai_status_message.c_str());
+        }
+        
+        ImGui::Separator();
+        ImGui::Dummy(ImVec2(0.0f, 10.0f));
+        
+        // ===== SECTION 2: COMMIT MESSAGE GENERATION =====
+        ImGui::SetWindowFontScale(1.4f);
+        ImGui::TextUnformatted("💬 2. Generate Commit Message");
+        ImGui::SetWindowFontScale(1.0f);
+        
+        ImGui::TextWrapped("Automatically generates professional commit messages based on your changes.");
+        ImGui::Dummy(ImVec2(0.0f, 5.0f));
+        
+        if (ImGui::Button("✨ Generate Commit Message (AI)", ImVec2(250, 35)))
+        {
+            if (!AIIntegrationService::IsInitialized())
+            {
+                g_state.ai_status_message = "✗ Please configure API key first!";
+            }
+            else if (!AIIntegrationService::CheckInternetConnection())
+            {
+                g_state.ai_status_message = "✗ No internet connection available.";
+            }
+            else
+            {
+                {
+                    std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                    g_state.ai_status_message = "\xE2\x8C\x9B Generating commit message...";
+                    g_state.ai_operation_running = true;
+                }
+                
+                std::thread([&]() {
+                    std::string commit_msg = AIIntegrationService::GenerateCommitMessage(g_state.current_branch);
+                    
+                    {
+                        std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                        strncpy_s(g_state.commit_message_buf, sizeof(g_state.commit_message_buf), 
+                            commit_msg.c_str(), sizeof(g_state.commit_message_buf) - 1);
+                        
+                        if (commit_msg.find("[ERROR]") == std::string::npos &&
+                            commit_msg.find("[INFO]") == std::string::npos)
+                        {
+                            g_state.ai_status_message = "\xE2\x9C\x93 Commit message generated! Check the message field.";
+                        }
+                        else
+                        {
+                            g_state.ai_status_message = commit_msg;
+                        }
+                        g_state.ai_operation_running = false;
+                    }
+                }).detach();
+            }
+        }
+        
+        if (g_state.ai_operation_running) {
+            ImGui::SameLine();
+            ImGui::TextColored(ImVec4(1, 1, 0, 1), "(Processing...)");
+        }
+        
+        ImGui::Separator();
+        ImGui::Dummy(ImVec2(0.0f, 10.0f));
+        
+        // ===== SECTION 3: DOCUMENTATION GENERATION =====
+        ImGui::SetWindowFontScale(1.4f);
+        ImGui::TextUnformatted("📖 3. Generate Documentation");
+        ImGui::SetWindowFontScale(1.0f);
+        
+        ImGui::TextWrapped("Create comprehensive documentation for your code.");
+        ImGui::Dummy(ImVec2(0.0f, 5.0f));
+        
+        ImGui::RadioButton("Full Program Documentation##doc1", &g_state.doc_generation_type, 0);
+        ImGui::RadioButton("Commit Changes Documentation##doc2", &g_state.doc_generation_type, 1);
+        ImGui::RadioButton("Staged Changes Documentation##doc3", &g_state.doc_generation_type, 2);
+        
+        ImGui::Dummy(ImVec2(0.0f, 10.0f));
+        
+        // ===== FULL PROGRAM DOCUMENTATION =====
+        if (g_state.doc_generation_type == 0)
+        {
+            ImGui::Text("Enter file path:");
+            ImGui::SetNextItemWidth(300);
+            ImGui::InputText("##targetfile", g_state.target_file, sizeof(g_state.target_file));
+            ImGui::SameLine();
+            if (ImGui::Button("Browse...##docbrowse"))
+            {
+                // Open file picker using Windows IFileDialog (file mode)
+                IFileDialog* pfd = nullptr;
+                if (SUCCEEDED(CoCreateInstance(CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&pfd))))
+                {
+                    DWORD dwOptions;
+                    if (SUCCEEDED(pfd->GetOptions(&dwOptions)))
+                        pfd->SetOptions(dwOptions | FOS_FORCEFILESYSTEM);
+                    if (SUCCEEDED(pfd->Show(nullptr)))
+                    {
+                        IShellItem* psi = nullptr;
+                        if (SUCCEEDED(pfd->GetResult(&psi)))
+                        {
+                            PWSTR pszPath = nullptr;
+                            if (SUCCEEDED(psi->GetDisplayName(SIGDN_FILESYSPATH, &pszPath)))
+                            {
+                                std::wstring ws(pszPath);
+                                std::string path(ws.begin(), ws.end());
+                                strncpy_s(g_state.target_file, sizeof(g_state.target_file), path.c_str(), sizeof(g_state.target_file) - 1);
+                                CoTaskMemFree(pszPath);
+                            }
+                            psi->Release();
+                        }
+                    }
+                    pfd->Release();
+                }
+            }
+            
+            if (ImGui::Button("\xF0\x9F\x93\x84 Generate Full Documentation", ImVec2(250, 35)))
+            {
+                if (!g_state.target_file[0])
+                {
+                    std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                    g_state.ai_status_message = "\xE2\x9C\x97 Please specify a target file!";
+                }
+                else if (!AIIntegrationService::IsInitialized())
+                {
+                    std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                    g_state.ai_status_message = "\xE2\x9C\x97 Please configure API key first!";
+                }
+                else
+                {
+                    {
+                        std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                        g_state.ai_operation_running = true;
+                        g_state.ai_status_message = "\xE2\x8C\x9B Generating documentation...";
+                    }
+                    
+                    std::thread([&]() {
+                        DocumentationOptions opts;
+                        opts.type = DocumentationOptions::DocType::FULL_PROGRAM;
+                        opts.target_file = g_state.target_file;
+                        
+                        std::string doc = AIIntegrationService::GenerateDocumentation(opts);
+                        
+                        std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                        if (AIIntegrationService::SaveToFile(doc, "Documentation_Full.md"))
+                        {
+                            g_state.generated_doc_preview = doc.substr(0, 300) + "...\n\n[Full documentation saved to: Documentation_Full.md]";
+                            g_state.ai_status_message = "\xE2\x9C\x93 Documentation generated and saved!";
+                        }
+                        else
+                        {
+                            g_state.ai_status_message = "\xE2\x9C\x97 Failed to save documentation.";
+                        }
+                        g_state.ai_operation_running = false;
+                    }).detach();
+                }
+            }
+        }
+        // ===== COMMIT CHANGES DOCUMENTATION =====
+        else if (g_state.doc_generation_type == 1)
+        {
+            ImGui::Text("Enter commit hash (7+ chars):");
+            ImGui::SetNextItemWidth(300);
+            ImGui::InputText("##commithash", g_state.commit_hash, sizeof(g_state.commit_hash));
+            
+            if (ImGui::Button("\xF0\x9F\x93\x9D Generate Commit Documentation", ImVec2(260, 35)))
+            {
+                if (!g_state.commit_hash[0])
+                {
+                    std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                    g_state.ai_status_message = "\xE2\x9C\x97 Please enter a commit hash!";
+                }
+                else if (!AIIntegrationService::IsInitialized())
+                {
+                    std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                    g_state.ai_status_message = "\xE2\x9C\x97 Please configure API key first!";
+                }
+                else
+                {
+                    {
+                        std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                        g_state.ai_operation_running = true;
+                        g_state.ai_status_message = "\xE2\x8C\x9B Generating documentation...";
+                    }
+                    
+                    std::thread([&]() {
+                        DocumentationOptions opts;
+                        opts.type = DocumentationOptions::DocType::COMMIT_CHANGES;
+                        opts.commit_hash = g_state.commit_hash;
+                        
+                        std::string doc = AIIntegrationService::GenerateDocumentation(opts);
+                        
+                        std::string filename = "Documentation_Commit_" + 
+                            std::string(g_state.commit_hash).substr(0, 7) + ".md";
+                        
+                        std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                        if (AIIntegrationService::SaveToFile(doc, filename))
+                        {
+                            g_state.generated_doc_preview = doc.substr(0, 300) + "...\n\n[Full documentation saved to: " + filename + "]";
+                            g_state.ai_status_message = "\xE2\x9C\x93 Documentation generated and saved!";
+                        }
+                        else
+                        {
+                            g_state.ai_status_message = "\xE2\x9C\x97 Failed to save documentation.";
+                        }
+                        g_state.ai_operation_running = false;
+                    }).detach();
+                }
+            }
+        }
+        // ===== STAGED CHANGES DOCUMENTATION =====
+        else if (g_state.doc_generation_type == 2)
+        {
+            ImGui::TextWrapped("Analyzes all your currently staged git changes and generates documentation.");
+            if (ImGui::Button("\xF0\x9F\x9A\x80 Generate Staged Changes Documentation", ImVec2(270, 35)))
+            {
+                if (!AIIntegrationService::IsInitialized())
+                {
+                    std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                    g_state.ai_status_message = "\xE2\x9C\x97 Please configure API key first!";
+                }
+                else
+                {
+                    {
+                        std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                        g_state.ai_operation_running = true;
+                        g_state.ai_status_message = "\xE2\x8C\x9B Generating documentation...";
+                    }
+                    
+                    std::thread([&]() {
+                        DocumentationOptions opts;
+                        opts.type = DocumentationOptions::DocType::STAGED_CHANGES;
+                        
+                        std::string doc = AIIntegrationService::GenerateDocumentation(opts);
+                        
+                        std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                        if (AIIntegrationService::SaveToFile(doc, "Documentation_Staged_Changes.md"))
+                        {
+                            g_state.generated_doc_preview = doc.substr(0, 300) + "...\n\n[Full documentation saved to: Documentation_Staged_Changes.md]";
+                            g_state.ai_status_message = "\xE2\x9C\x93 Documentation generated and saved!";
+                        }
+                        else
+                        {
+                            g_state.ai_status_message = "\xE2\x9C\x97 Failed to save documentation.";
+                        }
+                        g_state.ai_operation_running = false;
+                    }).detach();
+                }
+            }
+        }
+        
+        // Show preview if available
+        if (!g_state.generated_doc_preview.empty())
+        {
+            ImGui::Dummy(ImVec2(0.0f, 10.0f));
+            ImGui::TextWrapped("📋 Preview:");
+            ImGui::TextWrapped("%s", g_state.generated_doc_preview.c_str());
+        }
+        
         ImGui::PopStyleVar();
         ImGui::EndGroup();
     }
@@ -1117,6 +1505,22 @@ int main()
     {
         Settings::Read_Settings_File(g_state.settings, Choice, Counter);
         strcpy_s(g_state.commit_message_buf, g_state.settings[3].c_str());
+    }
+
+    // ===== Initialize AI Services =====
+    std::cout << "[Main] Initializing AI Services...\n";
+    AISettings::Initialize();
+    std::string saved_api_key = AISettings::GetGeminiApiKey();
+    if (!saved_api_key.empty())
+    {
+        AIIntegrationService::Initialize(saved_api_key);
+        strcpy_s(g_state.ai_api_key, sizeof(g_state.ai_api_key), saved_api_key.c_str());
+        g_state.ai_initialized = true;
+        std::cout << "[Main] ✓ AI Services initialized with saved API key\n";
+    }
+    else
+    {
+        std::cout << "[Main] AI Services ready (no API key found - please configure in AI Features tab)\n";
     }
 
     // Initialize COM for the File Explorer dialog

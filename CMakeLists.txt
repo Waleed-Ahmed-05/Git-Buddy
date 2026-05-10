@@ -4,10 +4,23 @@ project(GitBuddy)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
-# Set the path to the ImGui directory
+# ============================================================================
+# Find Required Packages
+# ============================================================================
+
+# ============================================================================
+# No external package dependencies required!
+# WinHTTP is used for HTTP (built into Windows SDK)
+# JSON is handled manually (no nlohmann needed)
+# ============================================================================
+
+
+# ============================================================================
+# ImGui Setup
+# ============================================================================
+
 set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/imgui")
 
-# Include ImGui source files
 set(IMGUI_SOURCES
     ${IMGUI_DIR}/imgui.cpp
     ${IMGUI_DIR}/imgui_demo.cpp
@@ -18,19 +31,120 @@ set(IMGUI_SOURCES
     ${IMGUI_DIR}/backends/imgui_impl_dx11.cpp
 )
 
-# Project sources
+# ============================================================================
+# AI Services
+# ============================================================================
+
+set(AI_SERVICES_SOURCES
+    AI_Services/ApiClient.cpp
+    AI_Services/GeminiAI.cpp
+    AI_Services/GitChangeAnalyzer.cpp
+    AI_Services/AISettings.cpp
+    AI_Services/AIIntegrationService.cpp
+)
+
+# ============================================================================
+# Main Project Sources
+# ============================================================================
+
 set(PROJECT_SOURCES
     GuiMain.cpp
 )
 
-add_executable(GitBuddy ${PROJECT_SOURCES} ${IMGUI_SOURCES})
+# ============================================================================
+# Create Executable
+# ============================================================================
 
-# Include directories
+add_executable(GitBuddy 
+    ${PROJECT_SOURCES} 
+    ${IMGUI_SOURCES}
+    ${AI_SERVICES_SOURCES}
+)
+
+# ============================================================================
+# Include Directories
+# ============================================================================
+
 target_include_directories(GitBuddy PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}"
     "${IMGUI_DIR}"
     "${IMGUI_DIR}/backends"
+    "${CMAKE_CURRENT_SOURCE_DIR}/AI_Services"
 )
 
-# Link libraries for Windows (DirectX 11)
-target_link_libraries(GitBuddy PRIVATE d3d11 d3dcompiler dwmapi)
+# If nlohmann_json was found by find_package, link it
+# (no longer needed — JSON handled manually)
+
+# ============================================================================
+# Link Libraries
+# ============================================================================
+
+# Windows/DirectX + WinHTTP (all built into Windows SDK, no install needed)
+target_link_libraries(GitBuddy PRIVATE 
+    d3d11 
+    d3dcompiler 
+    dwmapi
+    user32
+    shell32
+    ole32
+    winhttp
+)
+
+# ============================================================================
+# Compiler Flags
+# ============================================================================
+
+if(MSVC)
+    # Visual Studio specific flags
+    target_compile_options(GitBuddy PRIVATE /W4 /std:c++17)
+    
+    # Disable deprecation warnings for Windows API
+    target_compile_definitions(GitBuddy PRIVATE 
+        _CRT_SECURE_NO_WARNINGS
+        _WINSOCK_DEPRECATED_NO_WARNINGS
+    )
+else()
+    # Other compilers
+    target_compile_options(GitBuddy PRIVATE -Wall -Wextra -std:c++17)
+endif()
+
+# ============================================================================
+# Post-build Steps (optional)
+# ============================================================================
+
+# Create output directory for generated docs
+add_custom_command(TARGET GitBuddy POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/Generated_Docs"
+    COMMENT "Creating Generated_Docs directory"
+)
+
+# ============================================================================
+# Installation (optional)
+# ============================================================================
+
+install(TARGETS GitBuddy RUNTIME DESTINATION bin)
+
+# ============================================================================
+# Summary
+# ============================================================================
+
+message(STATUS "")
+message(STATUS "=== Git Buddy Configuration Summary ===")
+message(STATUS "CMake Version: ${CMAKE_VERSION}")
+message(STATUS "C++ Standard: ${CMAKE_CXX_STANDARD}")
+message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
+message(STATUS "")
+message(STATUS "Components:")
+message(STATUS "  - ImGui: Included")
+message(STATUS "  - DirectX 11: Windows only")
+message(STATUS "  - CURL: ${CURL_FOUND}")
+message(STATUS "  - nlohmann/json: ${nlohmann_json_FOUND}")
+message(STATUS "  - AI Services: Enabled (WinHTTP, no external deps)")
+message(STATUS "")
+message(STATUS "To build:")
+message(STATUS "  mkdir build && cd build")
+message(STATUS "  cmake -G \"Ninja\" -DCMAKE_BUILD_TYPE=Release ..")
+message(STATUS "  ninja")
+message(STATUS "")
+message(STATUS "=== Setup Complete ===")
+message(STATUS "")
