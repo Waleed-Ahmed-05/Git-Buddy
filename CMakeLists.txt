@@ -49,6 +49,8 @@ set(AI_SERVICES_SOURCES
 
 set(PROJECT_SOURCES
     GuiMain.cpp
+    Views/Layout.cpp
+    Core/AppState.cpp
 )
 
 # ============================================================================
@@ -70,6 +72,7 @@ target_include_directories(GitBuddy PRIVATE
     "${IMGUI_DIR}"
     "${IMGUI_DIR}/backends"
     "${CMAKE_CURRENT_SOURCE_DIR}/AI_Services"
+    "${CMAKE_CURRENT_SOURCE_DIR}/Assets"
 )
 
 # If nlohmann_json was found by find_package, link it
@@ -95,17 +98,27 @@ target_link_libraries(GitBuddy PRIVATE
 # ============================================================================
 
 if(MSVC)
-    # Visual Studio specific flags
+    # Remove the CMake-injected /MDd and replace with /MT (static CRT) for standalone builds
+    foreach(flag_var
+            CMAKE_CXX_FLAGS CMAKE_CXX_FLAGS_DEBUG CMAKE_CXX_FLAGS_RELEASE
+            CMAKE_CXX_FLAGS_MINSIZEREL CMAKE_CXX_FLAGS_RELWITHDEBINFO)
+        string(REPLACE "/MDd" "/MTd" ${flag_var} "${${flag_var}}")
+        string(REPLACE "/MD"  "/MT"  ${flag_var} "${${flag_var}}")
+    endforeach()
+
+    # Compiler flags
     target_compile_options(GitBuddy PRIVATE /W4 /std:c++17)
-    
+
     # Disable deprecation warnings for Windows API
-    target_compile_definitions(GitBuddy PRIVATE 
+    target_compile_definitions(GitBuddy PRIVATE
         _CRT_SECURE_NO_WARNINGS
         _WINSOCK_DEPRECATED_NO_WARNINGS
     )
+
+    # Standalone linker flags: no incremental linking, static runtime already handled above
+    target_link_options(GitBuddy PRIVATE /INCREMENTAL:NO)
 else()
-    # Other compilers
-    target_compile_options(GitBuddy PRIVATE -Wall -Wextra -std:c++17)
+    target_compile_options(GitBuddy PRIVATE -Wall -Wextra -std=c++17)
 endif()
 
 # ============================================================================

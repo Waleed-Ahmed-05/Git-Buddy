@@ -1,12 +1,17 @@
-# pragma once
+#pragma once
+#include "Utilities/Libraries.h"
+#include "Utilities/Command_Hub.h"
+#include "Core/AppState.h"
+
+using namespace std;
 
 class Generation
 {
     public:
 
-        static void Local_Copy_Generator(vector<string> GitBuddy_Settings, string Stack_Data, int Stack_Count)
+        static void Local_Copy_Generator(const AppSettings& settings, string Stack_Data, int Stack_Count)
         {
-            CMD::Check_Generation_Stack(GitBuddy_Settings[7]);
+            CMD::Check_Generation_Stack(settings.lcg_path);
             ifstream PWD("Count.txt");
             getline(PWD, Stack_Data);
             PWD.close();
@@ -22,11 +27,11 @@ class Generation
 
             if(Stack_Count >= 0 && Stack_Count < 5)
             {
-                CMD::Generate_Copy(GitBuddy_Settings[7], Time_Stamp);
+                CMD::Generate_Copy(settings.lcg_path, Time_Stamp);
             }
             else if(Stack_Count == 5)
             {
-                CMD::Get_Oldest_Backup_Stack(GitBuddy_Settings[7]);
+                CMD::Get_Oldest_Backup_Stack(settings.lcg_path);
 
                 ifstream Oldest_Stack("Oldest.txt");
                 getline(Oldest_Stack, Stack_Data);
@@ -35,8 +40,8 @@ class Generation
 
                 Stack_Data = Stack_Data.substr(Stack_Data.find(':') + 1);
                 
-                CMD::Rename_Directory(GitBuddy_Settings[7], Stack_Data, Time_Stamp);
-                CMD::Generate_Copy(GitBuddy_Settings[7], Time_Stamp);
+                CMD::Rename_Directory(settings.lcg_path, Stack_Data, Time_Stamp);
+                CMD::Generate_Copy(settings.lcg_path, Time_Stamp);
             }
         }
 };

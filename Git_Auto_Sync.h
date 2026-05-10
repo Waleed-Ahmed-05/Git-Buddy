@@ -1,6 +1,10 @@
 #pragma once
-
+#include "Utilities/Command_Hub.h"
+#include "Utilities/Menus_And_Add_ons.h"
 #include "Local_Copy_Generation.h"
+#include "Core/AppState.h"
+
+using namespace std;
 
 class Termination
 {
@@ -41,46 +45,46 @@ class Automation
             }
         }
 
-        static void Git_Auto_Sync(vector<string>& GitBuddy_Settings, atomic<bool>& Termination_Status, int Chunk_Size, string Branch)
+        static void Git_Auto_Sync(AppSettings& settings, atomic<bool>& Termination_Status, int Chunk_Size, string Branch)
         {
-            while(Termination_Status && (GitBuddy_Settings[0] == "1" || GitBuddy_Settings[2] == "1"))
+            while(Termination_Status && (settings.auto_push_enabled || settings.instant_pull_enabled))
             {
                 // Refresh branch settings in each iteration to pick up GUI changes
-                Branch = (GitBuddy_Settings.size() > 8 && !GitBuddy_Settings[8].empty() && GitBuddy_Settings[8] != "Select Branch") ? GitBuddy_Settings[8] : "main";
-                string PullBranch = (GitBuddy_Settings.size() > 9 && !GitBuddy_Settings[9].empty()) ? GitBuddy_Settings[9] : "main";
+                Branch = (!settings.push_branch.empty() && settings.push_branch != "Select Branch") ? settings.push_branch : "main";
+                string PullBranch = !settings.pull_branch.empty() ? settings.pull_branch : "main";
 
                 if(!CMD::Check_Network_Connection())
                 {
-                    if(GitBuddy_Settings[0] == "1" && GitBuddy_Settings[2] == "1")
+                    if(settings.auto_push_enabled && settings.instant_pull_enabled)
                     {
                         Git::Pull(PullBranch);
                         Git::Add_All();
-                        Git::Commit(GitBuddy_Settings[3]);
+                        Git::Commit(settings.commit_message);
 
-                        if(GitBuddy_Settings[4] == "1" && GitBuddy_Settings[5] == "0")
+                        if(settings.lcg_with_push && !settings.lcg_enabled)
                         {
-                            Generation::Local_Copy_Generator(GitBuddy_Settings, Branch, Chunk_Size);
+                            Generation::Local_Copy_Generator(settings, Branch, Chunk_Size);
                         }
 
                         Git::Push(Branch);
 
-                        Time_Based_Sleep_Chunking_Algorithm(stoi(GitBuddy_Settings[1]), Chunk_Size, Termination_Status);
+                        Time_Based_Sleep_Chunking_Algorithm(settings.auto_push_delay, Chunk_Size, Termination_Status);
                     }
-                    else if(GitBuddy_Settings[0] == "1" && GitBuddy_Settings[2] == "0")
+                    else if(settings.auto_push_enabled && !settings.instant_pull_enabled)
                     {
                         Git::Add_All();
-                        Git::Commit(GitBuddy_Settings[3]);
+                        Git::Commit(settings.commit_message);
 
-                        if(GitBuddy_Settings[4] == "1" && GitBuddy_Settings[5] == "0")
+                        if(settings.lcg_with_push && !settings.lcg_enabled)
                         {
-                            Generation::Local_Copy_Generator(GitBuddy_Settings, Branch, Chunk_Size);
+                            Generation::Local_Copy_Generator(settings, Branch, Chunk_Size);
                         }
 
                         Git::Push(Branch);
 
-                        Time_Based_Sleep_Chunking_Algorithm(stoi(GitBuddy_Settings[1]), Chunk_Size, Termination_Status);
+                        Time_Based_Sleep_Chunking_Algorithm(settings.auto_push_delay, Chunk_Size, Termination_Status);
                     }
-                    else if(GitBuddy_Settings[2] == "1" && GitBuddy_Settings[0] == "0")
+                    else if(settings.instant_pull_enabled && !settings.auto_push_enabled)
                     {
                         Git::Pull(PullBranch);
 
@@ -102,13 +106,13 @@ class Automation
             }
         }
         
-        static void LCG_Thread(vector<string>& GitBuddy_Settings, string Stack_Data, int Stack_Count, atomic<bool>& Termination_Status)
+        static void LCG_Thread(AppSettings& settings, string Stack_Data, int Stack_Count, atomic<bool>& Termination_Status)
         {
             while(Termination_Status)
             {
-                Generation::Local_Copy_Generator(GitBuddy_Settings, Stack_Data, Stack_Count);
+                Generation::Local_Copy_Generator(settings, Stack_Data, Stack_Count);
 
-                Time_Based_Sleep_Chunking_Algorithm(stoi(GitBuddy_Settings[6]), Stack_Count, Termination_Status);
+                Time_Based_Sleep_Chunking_Algorithm(settings.lcg_delay, Stack_Count, Termination_Status);
             }
         }
 };

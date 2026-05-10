@@ -1,4 +1,9 @@
-# pragma once
+#pragma once
+#include "Libraries.h"
+#include "Command_Hub.h"
+#include "Menus_And_Add_ons.h"
+
+using namespace std;
 
 class Installation
 {

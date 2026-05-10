@@ -1,4 +1,10 @@
-# pragma once
+#pragma once
+#include <iostream>
+#include <string>
+#include <vector>
+#include "Command_Hub.h"
+
+using namespace std;
 
 class Menus
 {

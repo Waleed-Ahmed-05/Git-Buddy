@@ -1,4 +1,11 @@
-# pragma once
+#pragma once
+#include <iostream>
+#include <string>
+#include <vector>
+#include <fstream>
+#include <ctime>
+
+using namespace std;
 
 class Git
 {
@@ -28,7 +35,7 @@ class Git
         {
             // Convert token to lowercase for robust check
             string token_lower = Token;
-            for(auto &c : token_lower) c = tolower(c);
+            for(auto &c : token_lower) c = (char)tolower(c);
 
             if(token_lower == "none")
             {

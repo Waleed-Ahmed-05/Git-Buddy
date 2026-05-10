@@ -1,4 +1,9 @@
-# pragma once
+#pragma once
+#include "Utilities/Libraries.h"
+#include "Utilities/Command_Hub.h"
+#include "Utilities/Menus_And_Add_ons.h"
+
+using namespace std;
 
 class Sparsing
 {
