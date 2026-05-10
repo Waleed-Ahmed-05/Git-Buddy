@@ -139,7 +139,7 @@ namespace GitQuery {
     static std::pair<bool, std::string> CheckoutBranch(const std::string& branch) {
         if (branch.empty()) return {false, "Branch name is empty"};
         
-        std::string cmd = "git checkout " + branch;
+        std::string cmd = "git checkout \"" + branch + "\"";
         std::string output;
         FILE* p = _popen((cmd + " 2>&1").c_str(), "r");
         if (!p) return {false, "Could not start git process"};

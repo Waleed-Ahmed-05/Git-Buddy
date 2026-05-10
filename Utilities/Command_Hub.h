@@ -33,23 +33,26 @@ class Git
 
         static void Configure_Repository(string Username, string Repository_Name, string Token)
         {
-            // Convert token to lowercase for robust check
-            string token_lower = Token;
-            for(auto &c : token_lower) c = (char)tolower(c);
+            // Remove existing origin if it exists to avoid "remote origin already exists" error
+            system("git remote remove origin > nul 2>&1");
 
-            if(token_lower == "none")
+            string url;
+            if(Token == "NONE" || Token == "none" || Token == "null" || Token == "NULL" || Token == "" || Token == " ")
             {
-                system(("git remote add origin https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());
+                url = "https://github.com/" + Username + "/" + Repository_Name + ".git";
             }
             else
             {
-                system(("git remote add origin https://" + Token + "@github.com/" + Username + "/" + Repository_Name + ".git").c_str());
+                url = "https://" + Token + "@github.com/" + Username + "/" + Repository_Name + ".git";
             }
+            
+            // Quote the URL to handle spaces or special characters
+            system(("git remote add origin \"" + url + "\" > nul 2>&1").c_str());
         }
 
         static void Pull(string Branch)
         {
-            system(("git pull origin " + Branch).c_str());
+            system(("git pull origin \"" + Branch + "\"").c_str());
         }
 
         static void Add_All()
@@ -64,7 +67,7 @@ class Git
 
         static void Push(string Branch)
         {
-            system(("git push -u origin " + Branch).c_str());
+            system(("git push -u origin \"" + Branch + "\"").c_str());
         }
 
         static void Get_Git_Branch()
@@ -85,17 +88,18 @@ class Git
 
         static void Clone_Branch_History(string Username, string Repository_Name)
         {
-            system(("git clone --filter=blob:none --no-checkout https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());
+            string url = "https://github.com/" + Username + "/" + Repository_Name + ".git";
+            system(("git clone --filter=blob:none --no-checkout \"" + url + "\"").c_str());
         }
 
         static void Initiate_Checkout(string Repository_Name, string Content, string Branch)
         {
-            system(("cd " + Repository_Name + " && git sparse-checkout init --no-cone && git sparse-checkout set \"" + Content + "\" && git checkout " + Branch).c_str());
+            system(("cd \"" + Repository_Name + "\" && git sparse-checkout init --no-cone && git sparse-checkout set \"" + Content + "\" && git checkout \"" + Branch + "\"").c_str());
         }
 
         static bool Check_Remote_Branch_Exists(string Branch)
         {
-            return system(("git ls-remote --exit-code --heads origin " + Branch + " > nul 2>&1").c_str()) == 0;
+            return system(("git ls-remote --exit-code --heads origin \"" + Branch + "\" > nul 2>&1").c_str()) == 0;
         }
 };
 
@@ -158,9 +162,18 @@ class CMD
             system("echo GitBuddy_Settings.txt >> .git/info/exclude && echo *.exe >> .git/info/exclude && echo ai_settings.config >> .git/info/exclude && echo *.log >> .git/info/exclude && echo imgui.ini >> .git/info/exclude ");
         }
 
-        static bool Is_Repository_Valid(string Username, string Repository_Name)
+        static bool Is_Repository_Valid(string Username, string Repository_Name, string Token = "NONE")
         {
-            return system(("git ls-remote https://github.com/" + Username + "/" + Repository_Name + ".git HEAD > nul 2>&1").c_str());
+            string url;
+            if (Token == "NONE" || Token == "none" || Token == "null" || Token == "NULL" || Token == "" || Token == " ")
+            {
+                url = "https://github.com/" + Username + "/" + Repository_Name + ".git";
+            }
+            else
+            {
+                url = "https://" + Token + "@github.com/" + Username + "/" + Repository_Name + ".git";
+            }
+            return system(("git ls-remote \"" + url + "\" HEAD > nul 2>&1").c_str()) == 0;
         }
 
         static void Remove_Git_Config_Folder()

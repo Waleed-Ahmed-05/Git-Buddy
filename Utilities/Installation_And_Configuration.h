@@ -17,13 +17,11 @@ class Installation
 
                 if(!CMD::Install_Git_Via_Winget())
                 {
-                    cout << "\nGit has been successfully installed.\nPlease restart the Git-Buddy to continue.\n";
-                    CMD::Pause();
+                    cout << "\n  Git has been successfully installed.\n" << "  Please restart the Git-Buddy to continue.\n";
                 }
                 else
                 {
-                    cout << "\nFailed to install Git. Please install it manually from https://git-scm.com\n";
-                    CMD::Pause();
+                    cout << "\n  Failed to install Git. Please install it manually from https://git-scm.com\n";
                     exit(1);
                 }
             }
@@ -79,23 +77,24 @@ class Configuration
         {
             if(!CMD::Check_Network_Connection())
             {
-                Git::Initialize();
-                Git::Branch_Default();
-                Git::Configure_Username(Github_Credentials[0]);
-                Git::Configure_Email(Github_Credentials[1]);
-                Git::Configure_Repository(Github_Credentials[0], Github_Credentials[2], Github_Credentials[3]);
+                string user  = Github_Credentials[0];
+                string email = Github_Credentials[1];
+                string repo  = Github_Credentials[2];
+                string token = Github_Credentials[3];
 
-                CMD::Exclude_GBLocal_Files();
-
-                if(!CMD::Is_Repository_Valid(Github_Credentials[0], Github_Credentials[2]))
+                // 1. Validate remote repository first (now includes Token for private repos)
+                if(CMD::Is_Repository_Valid(user, repo, token))
                 {
-                    // THE TOTAL FIX: Dynamically detect the default branch from the server
-                    // 1. Fetch remote info
-                    system("git fetch origin --quiet");
-                    // 2. Set the local 'origin/HEAD' to match the server's default branch
-                    system("git remote set-head origin -a > nul 2>&1");
-                    // 3. Pull from that detected branch
-                    Git::Pull("main");
+                    Git::Initialize();
+                    Git::Branch_Default();
+                    Git::Configure_Username(user);
+                    Git::Configure_Email(email);
+                    Git::Configure_Repository(user, repo, token);
+
+                    CMD::Exclude_GBLocal_Files();
+
+                    // Try to pull default branch
+                    Git::Pull("main"); 
 
                     Add_ons::Margin();
                     Add_ons::Repository_Initialized();
@@ -104,15 +103,14 @@ class Configuration
                 {
                     Add_ons::Margin();
                     Add_ons::No_Respsitory_Initialized();
-                    
-                    CMD::Remove_Git_Config_Folder();
+                    cout << "\n  [ERROR] Could not validate repository: " << user << "/" << repo << "\n";
+                    cout << "  [ERROR] Please check your username, repository name, and Token (if private).\n";
                 }
             }
             else
             {
-                Add_ons::Margin();
                 Add_ons::Network_Not_Found();
-                Add_ons::Margin();
             }
         }
+        
 };
