@@ -100,12 +100,15 @@ struct AppState {
     char ai_api_key[512] = "";
     bool ai_initialized = false;
     std::string ai_status_message = "";
+    std::string ai_status_prev = "";   // for detecting message change in UI loop
+    bool ai_status_is_error = false;   // true = don't auto-clear
     bool ai_operation_running = false;
     std::mutex ai_mutex; // Protects ai_status_message, generated_doc_preview, ai_operation_running
     
     // Documentation generation
     int doc_generation_type = 0; // 0=Full, 1=Commit, 2=Staged
-    char target_file[256] = "";
+    char target_file[256] = "";   // source code file to analyze
+    char doc_save_path[512] = ""; // where to save the output .md file
     char commit_hash[256] = "";
     std::string generated_doc_preview = "";
 };
@@ -896,13 +899,29 @@ void RenderDiffViewer() {
         
         if (!g_state.ai_status_message.empty())
         {
-            // UTF-8 safe check: "✓" = 0xE2 0x9C 0x93, "⌛" starts with 0xE2 too - use find()
-            bool is_success = (g_state.ai_status_message.find("\xE2\x9C\x93") != std::string::npos); // UTF-8 for ✓
-            bool is_pending = (g_state.ai_status_message.find("\xE2\x8C\x9B") != std::string::npos); // UTF-8 for ⌛
-            ImVec4 color = is_success ? ImVec4(0.0f, 1.0f, 0.4f, 1.0f)
-                         : is_pending ? ImVec4(1.0f, 0.85f, 0.0f, 1.0f)
+            // Detect if this is an error (contains [ERROR] or is specifically flagged)
+            bool is_error = (g_state.ai_status_message.find("[ERROR]") != std::string::npos || g_state.ai_status_is_error);
+            bool is_pending = (g_state.ai_status_message.find("\xE2\x8C\x9B") != std::string::npos);
+            bool is_success = !is_error && !is_pending;
+
+            ImVec4 color = is_success ? ImVec4(0.0f, 1.0f, 0.4f, 1.0f) 
+                         : is_pending ? ImVec4(1.0f, 0.85f, 0.0f, 1.0f) 
                                       : ImVec4(1.0f, 0.3f, 0.3f, 1.0f);
-            ImGui::TextColored(color, "%s", g_state.ai_status_message.c_str());
+            
+            ImGui::PushStyleColor(ImGuiCol_Text, color);
+            ImGui::TextWrapped("%s", g_state.ai_status_message.c_str());
+            ImGui::PopStyleColor();
+
+            ImGui::SameLine();
+            if (ImGui::SmallButton(is_error ? "Dismiss Error" : "Clear Status")) {
+                std::lock_guard<std::mutex> lk(g_state.ai_mutex);
+                g_state.ai_status_message = "";
+                g_state.ai_status_is_error = false;
+            }
+            
+            if (is_success && g_state.ai_status_message != g_state.ai_status_prev) {
+                g_state.ai_status_prev = g_state.ai_status_message;
+            }
         }
         
         ImGui::Separator();
@@ -982,19 +1001,15 @@ void RenderDiffViewer() {
         // ===== FULL PROGRAM DOCUMENTATION =====
         if (g_state.doc_generation_type == 0)
         {
-            ImGui::Text("Enter file path:");
-            ImGui::SetNextItemWidth(300);
+            ImGui::Text("File to Analyze:");
+            ImGui::SetNextItemWidth(350);
             ImGui::InputText("##targetfile", g_state.target_file, sizeof(g_state.target_file));
             ImGui::SameLine();
-            if (ImGui::Button("Browse...##docbrowse"))
+            if (ImGui::Button("Browse...##in"))
             {
-                // Open file picker using Windows IFileDialog (file mode)
                 IFileDialog* pfd = nullptr;
                 if (SUCCEEDED(CoCreateInstance(CLSID_FileOpenDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&pfd))))
                 {
-                    DWORD dwOptions;
-                    if (SUCCEEDED(pfd->GetOptions(&dwOptions)))
-                        pfd->SetOptions(dwOptions | FOS_FORCEFILESYSTEM);
                     if (SUCCEEDED(pfd->Show(nullptr)))
                     {
                         IShellItem* psi = nullptr;
@@ -1014,25 +1029,60 @@ void RenderDiffViewer() {
                     pfd->Release();
                 }
             }
+
+            ImGui::Text("Save Documentation To:");
+            ImGui::SetNextItemWidth(350);
+            ImGui::InputText("##savepath", g_state.doc_save_path, sizeof(g_state.doc_save_path));
+            ImGui::SameLine();
+            if (ImGui::Button("Choose...##out"))
+            {
+                IFileDialog* pfd = nullptr;
+                if (SUCCEEDED(CoCreateInstance(CLSID_FileSaveDialog, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&pfd))))
+                {
+                    COMDLG_FILTERSPEC fileTypes[] = { { L"Markdown Files", L"*.md" }, { L"All Files", L"*.*" } };
+                    pfd->SetFileTypes(2, fileTypes);
+                    pfd->SetDefaultExtension(L"md");
+                    if (SUCCEEDED(pfd->Show(nullptr)))
+                    {
+                        IShellItem* psi = nullptr;
+                        if (SUCCEEDED(pfd->GetResult(&psi)))
+                        {
+                            PWSTR pszPath = nullptr;
+                            if (SUCCEEDED(psi->GetDisplayName(SIGDN_FILESYSPATH, &pszPath)))
+                            {
+                                std::wstring ws(pszPath);
+                                std::string path(ws.begin(), ws.end());
+                                strncpy_s(g_state.doc_save_path, sizeof(g_state.doc_save_path), path.c_str(), sizeof(g_state.doc_save_path) - 1);
+                                CoTaskMemFree(pszPath);
+                            }
+                            psi->Release();
+                        }
+                    }
+                    pfd->Release();
+                }
+            }
             
-            if (ImGui::Button("\xF0\x9F\x93\x84 Generate Full Documentation", ImVec2(250, 35)))
+            if (ImGui::Button("\xF0\x9F\x93\x84 Generate Full Documentation", ImVec2(280, 35)))
             {
                 if (!g_state.target_file[0])
                 {
                     std::lock_guard<std::mutex> lk(g_state.ai_mutex);
-                    g_state.ai_status_message = "\xE2\x9C\x97 Please specify a target file!";
+                    g_state.ai_status_message = "[ERROR] Please specify a target file to analyze!";
+                    g_state.ai_status_is_error = true;
                 }
                 else if (!AIIntegrationService::IsInitialized())
                 {
                     std::lock_guard<std::mutex> lk(g_state.ai_mutex);
-                    g_state.ai_status_message = "\xE2\x9C\x97 Please configure API key first!";
+                    g_state.ai_status_message = "[ERROR] Please configure API key first!";
+                    g_state.ai_status_is_error = true;
                 }
                 else
                 {
                     {
                         std::lock_guard<std::mutex> lk(g_state.ai_mutex);
                         g_state.ai_operation_running = true;
-                        g_state.ai_status_message = "\xE2\x8C\x9B Generating documentation...";
+                        g_state.ai_status_message = "\xE2\x8C\x9B Generating documentation for " + std::string(g_state.target_file) + "...";
+                        g_state.ai_status_is_error = false;
                     }
                     
                     std::thread([&]() {
@@ -1043,14 +1093,17 @@ void RenderDiffViewer() {
                         std::string doc = AIIntegrationService::GenerateDocumentation(opts);
                         
                         std::lock_guard<std::mutex> lk(g_state.ai_mutex);
-                        if (AIIntegrationService::SaveToFile(doc, "Documentation_Full.md"))
+                        std::string out_file = g_state.doc_save_path[0] ? g_state.doc_save_path : "Documentation_Full.md";
+                        if (AIIntegrationService::SaveToFile(doc, out_file))
                         {
-                            g_state.generated_doc_preview = doc.substr(0, 300) + "...\n\n[Full documentation saved to: Documentation_Full.md]";
-                            g_state.ai_status_message = "\xE2\x9C\x93 Documentation generated and saved!";
+                            g_state.generated_doc_preview = doc.substr(0, 300) + "...\n\n[Full documentation saved to: " + out_file + "]";
+                            g_state.ai_status_message = "\xE2\x9C\x93 Documentation saved to " + out_file;
+                            g_state.ai_status_is_error = false;
                         }
                         else
                         {
-                            g_state.ai_status_message = "\xE2\x9C\x97 Failed to save documentation.";
+                            g_state.ai_status_message = "[ERROR] Failed to save documentation to " + out_file;
+                            g_state.ai_status_is_error = true;
                         }
                         g_state.ai_operation_running = false;
                     }).detach();

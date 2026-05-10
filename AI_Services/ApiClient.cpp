@@ -71,28 +71,28 @@ bool ApiClient::IsInternetAvailable()
     return ok;
 }
 
-bool ApiClient::MakeRequest(const std::string& url, const std::string& json_payload, std::string& response)
+int ApiClient::MakeRequest(const std::string& url, const std::string& json_payload, std::string& response)
 {
     if (s_api_key.empty())
     {
         std::cerr << "[ApiClient] Error: API key not initialized\n";
-        return false;
+        return 0;
     }
-
+    
+    response.clear();
     std::wstring host, path;
     ParseUrl(url, host, path);
 
     if (host.empty())
     {
         std::cerr << "[ApiClient] Error: Invalid URL\n";
-        return false;
+        return 0;
     }
 
     HINTERNET hSession = WinHttpOpen(L"GitBuddy/1.0 AI Client",
         WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
-    if (!hSession) { std::cerr << "[ApiClient] WinHttpOpen failed\n"; return false; }
+    if (!hSession) { std::cerr << "[ApiClient] WinHttpOpen failed\n"; return 0; }
 
-    // resolve=10s, connect=10s, send=30s, recv=60s
     WinHttpSetTimeouts(hSession, 10000, 10000, 30000, 60000);
 
     HINTERNET hConnect = WinHttpConnect(hSession, host.c_str(), INTERNET_DEFAULT_HTTPS_PORT, 0);
@@ -100,7 +100,7 @@ bool ApiClient::MakeRequest(const std::string& url, const std::string& json_payl
     {
         std::cerr << "[ApiClient] WinHttpConnect failed\n";
         WinHttpCloseHandle(hSession);
-        return false;
+        return 0;
     }
 
     HINTERNET hRequest = WinHttpOpenRequest(hConnect, L"POST", path.c_str(), NULL,
@@ -110,7 +110,7 @@ bool ApiClient::MakeRequest(const std::string& url, const std::string& json_payl
         std::cerr << "[ApiClient] WinHttpOpenRequest failed\n";
         WinHttpCloseHandle(hConnect);
         WinHttpCloseHandle(hSession);
-        return false;
+        return 0;
     }
 
     WinHttpAddRequestHeaders(hRequest, L"Content-Type: application/json\r\n",
@@ -127,10 +127,15 @@ bool ApiClient::MakeRequest(const std::string& url, const std::string& json_payl
         WinHttpCloseHandle(hRequest);
         WinHttpCloseHandle(hConnect);
         WinHttpCloseHandle(hSession);
-        return false;
+        return 0;
     }
 
-    response.clear();
+    // Capture Status Code
+    DWORD statusCode = 0;
+    DWORD dwSize = sizeof(statusCode);
+    WinHttpQueryHeaders(hRequest, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER,
+        WINHTTP_HEADER_NAME_BY_INDEX, &statusCode, &dwSize, WINHTTP_NO_HEADER_INDEX);
+
     char buf[8192];
     DWORD bytesAvail = 0, bytesRead = 0;
     while (WinHttpQueryDataAvailable(hRequest, &bytesAvail) && bytesAvail > 0)
@@ -146,6 +151,8 @@ bool ApiClient::MakeRequest(const std::string& url, const std::string& json_payl
     WinHttpCloseHandle(hConnect);
     WinHttpCloseHandle(hSession);
 
-    std::cout << "[ApiClient] Response: " << response.size() << " bytes\n";
-    return !response.empty();
+    if (statusCode != 200) {
+        std::cout << "[ApiClient] Request returned status: " << statusCode << "\n";
+    }
+    return (int)statusCode;
 }

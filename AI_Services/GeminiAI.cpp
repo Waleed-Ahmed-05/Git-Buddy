@@ -4,11 +4,9 @@
 #include <fstream>
 #include <sstream>
 #include <cstdlib>
+#include <vector>
 
 std::string GeminiAI::s_api_key = "";
-const std::string GeminiAI::GEMINI_API_URL =
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
-const std::string GeminiAI::GEMINI_MODEL = "gemini-2.0-flash";
 
 // ============================================================================
 // Minimal JSON helpers — no external library needed
@@ -122,14 +120,54 @@ std::string GeminiAI::SendRequest(const std::string& prompt)
     if (!ApiClient::IsInternetAvailable())
         return "[ERROR] Internet connection not available. Please check your connection.";
 
-    std::string url = GEMINI_API_URL + "?key=" + s_api_key;
+    // Fallback chain for May 2026 free tier
+    std::vector<std::string> models = {
+        "gemini-2.5-flash", // Highest quality (500 RPD)
+        "gemini-2.0-flash", // Fast/High Volume (1500 RPD)
+        "gemini-1.5-flash"  // Most stable (1500 RPD)
+    };
+
+    std::string last_error = "";
     std::string body = BuildRequestBody(prompt);
-    std::string response;
 
-    if (!ApiClient::MakeRequest(url, body, response))
-        return "[ERROR] Failed to communicate with Gemini API.";
+    for (const auto& model : models)
+    {
+        std::string url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + s_api_key;
+        std::string response;
+        
+        std::cout << "[GeminiAI] Requesting via " << model << "...\n";
+        int status = ApiClient::MakeRequest(url, body, response);
 
-    return ParseGeminiResponse(response);
+        if (status == 200)
+        {
+            std::string result = ParseGeminiResponse(response);
+            if (result.find("[ERROR]") == std::string::npos) return result;
+            
+            last_error = result;
+            std::cout << "[GeminiAI] " << model << " returned parse error. Trying next...\n";
+            continue;
+        }
+        else if (status == 429)
+        {
+            last_error = "[ERROR] Quota exceeded for " + model + ". Falling back...";
+            std::cout << "[GeminiAI] Quota exceeded for " << model << ".\n";
+            continue;
+        }
+        else if (status == 404)
+        {
+            last_error = "[ERROR] Model " + model + " not found. Falling back...";
+            std::cout << "[GeminiAI] " << model << " not found (404).\n";
+            continue;
+        }
+        else
+        {
+            last_error = "[ERROR] Model " + model + " failed with status " + std::to_string(status);
+            std::cout << "[GeminiAI] " << model << " failed (Status " << status << ").\n";
+            continue;
+        }
+    }
+
+    return last_error.empty() ? "[ERROR] All AI models failed." : last_error;
 }
 
 std::string GeminiAI::GenerateCommitMessage(const std::vector<std::string>& file_changes,

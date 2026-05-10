@@ -6,7 +6,7 @@ class ApiClient
 {
 public:
     static bool Initialize(const std::string& api_key);
-    static bool MakeRequest(const std::string& url, const std::string& json_payload, std::string& response);
+    static int MakeRequest(const std::string& url, const std::string& json_payload, std::string& response);
     static std::string GetApiKey();
     static bool IsInternetAvailable();
 

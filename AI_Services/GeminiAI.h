@@ -14,7 +14,4 @@ public:
 
     static std::string s_api_key;   // kept public so AIIntegrationService can check it
 
-private:
-    static const std::string GEMINI_API_URL;    // gemini-2.0-flash endpoint
-    static const std::string GEMINI_MODEL;      // "gemini-2.0-flash"
 };
