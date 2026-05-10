@@ -142,7 +142,7 @@ class CMD
 
         static void Exclude_GBLocal_Files()
         {
-            system("echo GitBuddy_Settings.txt >> .git/info/exclude && echo Main.exe >> .git/info/exclude");
+            system("echo GitBuddy_Settings.txt >> .git/info/exclude && echo *.exe >> .git/info/exclude && echo ai_settings.config >> .git/info/exclude && echo *.log >> .git/info/exclude && echo imgui.ini >> .git/info/exclude ");
         }
 
         static bool Is_Repository_Valid(string Username, string Repository_Name)
@@ -187,6 +187,6 @@ class CMD
 
         static void Move_Checkout(string Repository_Name, string PWD)
         {
-            system(("robocopy \"" + Repository_Name + "\" \"" + PWD + "\\" + Repository_Name + "\" /MIR /MOVE > nul 2>&1").c_str());
+            system(("robocopy \"" + Repository_Name + "\" \"" + PWD + "\\" + Repository_Name + "\" /MIR /MOVE").c_str());
         }
 };
