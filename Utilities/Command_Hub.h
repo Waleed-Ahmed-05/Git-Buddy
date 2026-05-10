@@ -70,6 +70,12 @@ class Git
             system("git branch > Local_Branches.txt");
         }
 
+        static void Get_Git_All_Branches()
+        {
+            system("git fetch --all > nul 2>&1");
+            system("git branch -a > All_Branches.txt");
+        }
+
         static void Clone_Branch_History(string Username, string Repository_Name)
         {
             system(("git clone --filter=blob:none --no-checkout https://github.com/" + Username + "/" + Repository_Name + ".git").c_str());

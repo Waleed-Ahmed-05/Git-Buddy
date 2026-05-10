@@ -41,13 +41,14 @@ class Automation
             }
         }
 
-        static void Git_Auto_Sync(vector<string> GitBuddy_Settings, atomic<bool>& Termination_Status, int Chunk_Size, string Branch)
+        static void Git_Auto_Sync(vector<string>& GitBuddy_Settings, atomic<bool>& Termination_Status, int Chunk_Size, string Branch)
         {
-            Branch = GitBuddy_Settings.size() > 8 && !GitBuddy_Settings[8].empty() ? GitBuddy_Settings[8] : "main";
-            string PullBranch = GitBuddy_Settings.size() > 9 && !GitBuddy_Settings[9].empty() ? GitBuddy_Settings[9] : "main";
-
             while(Termination_Status && (GitBuddy_Settings[0] == "1" || GitBuddy_Settings[2] == "1"))
             {
+                // Refresh branch settings in each iteration to pick up GUI changes
+                Branch = (GitBuddy_Settings.size() > 8 && !GitBuddy_Settings[8].empty() && GitBuddy_Settings[8] != "Select Branch") ? GitBuddy_Settings[8] : "main";
+                string PullBranch = (GitBuddy_Settings.size() > 9 && !GitBuddy_Settings[9].empty()) ? GitBuddy_Settings[9] : "main";
+
                 if(!CMD::Check_Network_Connection())
                 {
                     if(GitBuddy_Settings[0] == "1" && GitBuddy_Settings[2] == "1")
@@ -101,7 +102,7 @@ class Automation
             }
         }
         
-        static void LCG_Thread(vector<string> GitBuddy_Settings, string Stack_Data, int Stack_Count, atomic<bool>& Termination_Status)
+        static void LCG_Thread(vector<string>& GitBuddy_Settings, string Stack_Data, int Stack_Count, atomic<bool>& Termination_Status)
         {
             while(Termination_Status)
             {

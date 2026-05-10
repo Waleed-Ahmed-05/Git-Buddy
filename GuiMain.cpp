@@ -111,6 +111,7 @@ struct AppState {
     char doc_save_path[512] = ""; // where to save the output .md file
     char commit_hash[256] = "";
     std::string generated_doc_preview = "";
+    bool force_branch_refresh = false;
 };
 
 AppState g_state;
@@ -433,21 +434,41 @@ void RenderDiffViewer() {
             bool is_combo_open = ImGui::BeginCombo("Select Branch for Push", combo_preview.c_str());
 
             if (is_combo_open) {
-                if (!combo_is_open_last_frame && !is_fetching_branches) {
+                if ((!combo_is_open_last_frame || g_state.force_branch_refresh) && !is_fetching_branches) {
                     is_fetching_branches = true;
+                    g_state.force_branch_refresh = false;
                     std::thread([]() {
-                        Git::Get_Git_Local_Branches();
+                        Git::Get_Git_All_Branches();
                         std::vector<std::string> temp_branches;
-                        std::ifstream branch_file("Local_Branches.txt");
+                        std::ifstream branch_file("All_Branches.txt");
                         std::string b_line;
                         while(std::getline(branch_file, b_line)) {
                             if(!b_line.empty()) {
-                                b_line.erase(0, b_line.find_first_not_of(" *")); 
-                                temp_branches.push_back(b_line);
+                                // Trim leading spaces and '*'
+                                size_t first = b_line.find_first_not_of(" *");
+                                if (first != std::string::npos) {
+                                    b_line.erase(0, first);
+                                }
+                                
+                                // Handle remote branches: "remotes/origin/branch-name"
+                                if (b_line.find("remotes/origin/") == 0) {
+                                    b_line.erase(0, 15); // remove "remotes/origin/"
+                                }
+                                
+                                // Ignore HEAD
+                                if (b_line.find("HEAD ->") != std::string::npos) continue;
+                                
+                                if (!b_line.empty()) {
+                                    temp_branches.push_back(b_line);
+                                }
                             }
                         }
                         branch_file.close();
-                        CMD::Remove_File("Local_Branches.txt");
+                        CMD::Remove_File("All_Branches.txt");
+
+                        // Unique and Sort
+                        std::sort(temp_branches.begin(), temp_branches.end());
+                        temp_branches.erase(std::unique(temp_branches.begin(), temp_branches.end()), temp_branches.end());
 
                         if(temp_branches.empty()) {
                             temp_branches.push_back("main");
@@ -465,6 +486,23 @@ void RenderDiffViewer() {
                         if (ImGui::Selectable(branch.c_str(), is_selected)) {
                             g_state.settings[8] = branch; // Update the push setting directly matching selection
                             changed = true;
+                            
+                            // Checkout the branch and update current state
+                            std::string b_name = branch;
+                            std::thread([b_name]() {
+                                std::string cmd = "git checkout " + b_name;
+                                CMD::Execute_CLI_Command(cmd);
+                                
+                                // Update current branch in UI
+                                Git::Get_Git_Branch();
+                                std::ifstream b_file("Branch.txt");
+                                std::string current;
+                                if (std::getline(b_file, current)) {
+                                    g_state.current_branch = current;
+                                }
+                                b_file.close();
+                                CMD::Remove_File("Branch.txt");
+                            }).detach();
                         }
                         if (is_selected) ImGui::SetItemDefaultFocus();
                     }
@@ -489,6 +527,7 @@ void RenderDiffViewer() {
                     g_state.settings[8] = new_branch_buf; // Immediately select the newly created branch
                     new_branch_buf[0] = '\0';
                     changed = true;
+                    g_state.force_branch_refresh = true;
                 }
             }
 
