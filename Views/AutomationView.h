@@ -38,13 +38,7 @@ public:
         ImGui::TextDisabled("Branch:");   ImGui::SameLine();
         ImGui::TextColored(ImVec4(0,0.85f,1,1), "%s",
             g_state.current_branch.empty() ? "N/A" : g_state.current_branch.c_str());
-        ImGui::SameLine(0, 20);
-        ImGui::TextDisabled("Last sync:"); ImGui::SameLine();
-        ImGui::Text("%s", g_state.last_fetched.c_str());
-        ImGui::SameLine(0, 20);
-        ImGui::TextDisabled("Pending changes:");
-        ImGui::SameLine();
-        ImGui::Text("%d file(s)", m_pending_count);
+        
         ImGui::EndChild();
 
         ImGui::Dummy(ImVec2(0, 8));

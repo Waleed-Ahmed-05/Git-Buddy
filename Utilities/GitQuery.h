@@ -162,4 +162,22 @@ namespace GitQuery {
         _pclose(pipe);
         return out;
     }
+
+    // ---- Create and Switch to a New Branch --------------------------------
+    // Returns {success, error_message}
+    static std::pair<bool, std::string> CreateBranch(const std::string& branch) {
+        if (branch.empty()) return {false, "Branch name is empty"};
+        
+        std::string cmd = "git checkout -b \"" + branch + "\"";
+        std::string output;
+        FILE* p = _popen((cmd + " 2>&1").c_str(), "r");
+        if (!p) return {false, "Could not start git process"};
+        
+        char buf[512];
+        while (fgets(buf, sizeof(buf), p)) output += buf;
+        int rc = _pclose(p);
+        
+        if (rc == 0) return {true, ""};
+        return {false, output};
+    }
 } // namespace GitQuery

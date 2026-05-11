@@ -1,5 +1,6 @@
 #pragma once
 #include "../Core/AppState.h"
+#include "../Utilities/GitQuery.h"
 
 class Dialogs {
 public:
@@ -26,9 +27,17 @@ private:
         if (ImGui::Begin("New Branch", &g_state.show_new_branch_dialog)) {
             ImGui::InputText("Branch Name", g_state.new_branch_name, 128);
             if (ImGui::Button("Create")) {
-                // Branch creation logic
+                auto res = GitQuery::CreateBranch(g_state.new_branch_name);
+                if (res.first) {
+                    g_state.SetToast("Created branch: " + std::string(g_state.new_branch_name));
+                    g_state.force_branch_refresh = true;
+                } else {
+                    g_state.SetToast("Failed to create branch");
+                    g_state.show_error_popup = true;
+                    g_state.error_popup_message = res.second;
+                }
                 g_state.show_new_branch_dialog = false;
-                g_state.SetToast("Creating new branch...");
+                memset(g_state.new_branch_name, 0, 128);
             }
             ImGui::End();
         }

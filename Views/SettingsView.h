@@ -10,9 +10,10 @@ public:
     void Render() override {
         // ---- Refresh live git data ~every 2 seconds -------------------------
         m_frame_counter++;
-        if (m_frame_counter % 120 == 1 || m_frame_counter == 1) {
+        if (m_frame_counter % 120 == 1 || m_frame_counter == 1 || g_state.force_branch_refresh) {
             m_branches   = GitQuery::AllBranches();
             m_cur_branch = GitQuery::CurrentBranch();
+            g_state.force_branch_refresh = false;
 
             // Auto-select current branch if settings have no branch set yet
             if (!m_cur_branch.empty()) {
@@ -174,7 +175,7 @@ public:
                 { s.lcg_enabled = true; s.lcg_with_push = false; changed = true; }
 
             if (s.lcg_enabled) {
-                ImGui::SetNextItemWidth(80);
+                ImGui::SetNextItemWidth(120);
                 if (ImGui::InputInt("##lcgdelay", &s.lcg_delay)) {
                     if (s.lcg_delay < 1) s.lcg_delay = 1;
                     changed = true;
