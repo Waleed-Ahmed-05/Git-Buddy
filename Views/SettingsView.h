@@ -3,6 +3,7 @@
 #include "../Utilities/Settings.h"
 #include "../Utilities/FileUtil.h"
 #include "../Utilities/GitQuery.h"
+#include "../Utilities/SystemHealthCheck.h"
 #include <thread>
 
 class SettingsView : public BaseView {
@@ -215,6 +216,19 @@ public:
             changed = true;
         }
         ImGui::TextDisabled("This message is used when Git-Buddy auto-commits your changes.");
+
+        // =====================================================================
+        // SECTION 4 – DIAGNOSTICS
+        // =====================================================================
+        ImGui::Dummy(ImVec2(0, 20));
+        RenderHeader("Diagnostics & Health");
+        ImGui::Text("Run a system-wide check to verify core logic and services.");
+        if (ImGui::Button("Run System Health Check", ImVec2(260, 45))) {
+            std::thread([]() {
+                SystemHealthCheck::RunAllTests();
+                g_state.SetToast("Health check complete. See terminal for details.");
+            }).detach();
+        }
 
         // =====================================================================
         // Save whenever anything changed

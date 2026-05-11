@@ -58,54 +58,74 @@ class Automation
                 {
                     if(settings.auto_push_enabled && settings.instant_pull_enabled)
                     {
+                        g_state.LogToConsole("Starting Sync (Pull + Push)...");
                         Git::Pull(PullBranch);
+                        g_state.LogToConsole("Pulling from " + PullBranch, "CMD");
+                        
                         Git::Add_All();
+                        g_state.LogToConsole("Staging all changes", "CMD");
 
                         // ---- AI COMMIT MESSAGE LOGIC ----
                         string finalMsg = settings.commit_message;
                         if (g_state.ai_initialized && strlen(g_state.ai_api_key) > 0) {
+                            g_state.LogToConsole("Requesting AI commit message...");
                             string aiMsg = AIIntegrationService::GenerateCommitMessage(Branch);
                             if (!aiMsg.empty() && aiMsg.find("[ERROR]") == string::npos) {
                                 finalMsg = aiMsg;
+                                g_state.LogToConsole("AI Message: " + finalMsg);
                             }
                         }
                         Git::Commit(finalMsg);
+                        g_state.LogToConsole("Committed changes", "CMD");
 
                         if(settings.lcg_with_push && !settings.lcg_enabled)
                         {
+                            g_state.LogToConsole("Creating local backup snapshot...");
                             Generation::Local_Copy_Generator(settings, Branch, Chunk_Size);
                         }
 
                         Git::Push(Branch);
+                        g_state.LogToConsole("Pushing to origin " + Branch, "CMD");
 
+                        g_state.LogToConsole("Sync Complete. Sleeping for " + to_string(settings.auto_push_delay) + "m");
                         Time_Based_Sleep_Chunking_Algorithm(settings.auto_push_delay, Chunk_Size, Termination_Status);
                     }
                     else if(settings.auto_push_enabled && !settings.instant_pull_enabled)
                     {
+                        g_state.LogToConsole("Starting Auto-Push...");
                         Git::Add_All();
+                        g_state.LogToConsole("Staging all changes", "CMD");
 
                         // ---- AI COMMIT MESSAGE LOGIC ----
                         string finalMsg = settings.commit_message;
                         if (g_state.ai_initialized && strlen(g_state.ai_api_key) > 0) {
+                            g_state.LogToConsole("Requesting AI commit message...");
                             string aiMsg = AIIntegrationService::GenerateCommitMessage(Branch);
                             if (!aiMsg.empty() && aiMsg.find("[ERROR]") == string::npos) {
                                 finalMsg = aiMsg;
+                                g_state.LogToConsole("AI Message: " + finalMsg);
                             }
                         }
                         Git::Commit(finalMsg);
+                        g_state.LogToConsole("Committed changes", "CMD");
 
                         if(settings.lcg_with_push && !settings.lcg_enabled)
                         {
+                            g_state.LogToConsole("Creating local backup snapshot...");
                             Generation::Local_Copy_Generator(settings, Branch, Chunk_Size);
                         }
 
                         Git::Push(Branch);
+                        g_state.LogToConsole("Pushing to origin " + Branch, "CMD");
 
+                        g_state.LogToConsole("Push Complete. Sleeping for " + to_string(settings.auto_push_delay) + "m");
                         Time_Based_Sleep_Chunking_Algorithm(settings.auto_push_delay, Chunk_Size, Termination_Status);
                     }
                     else if(settings.instant_pull_enabled && !settings.auto_push_enabled)
                     {
+                        g_state.LogToConsole("Checking for updates (Instant-Pull)...");
                         Git::Pull(PullBranch);
+                        g_state.LogToConsole("Pulling from " + PullBranch, "CMD");
 
                         for(int i = 0; i < 100 && Termination_Status; i++)
                         {

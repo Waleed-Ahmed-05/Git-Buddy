@@ -181,9 +181,9 @@ class CMD
             system("rmdir /s /q .git");
         }
 
-        static void Execute_CLI_Command(string Command)
+        static bool Execute_CLI_Command(string Command)
         {
-            cout<<system(Command.c_str());
+            return system(Command.c_str()) == 0;
         }
 
         static bool Is_PWD_Valid(string PWD)

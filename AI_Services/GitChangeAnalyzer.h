@@ -23,4 +23,16 @@ public:
 
     // Get diff of a specific commit
     static std::string GetCommitDiff(const std::string& commit_hash);
+
+    // Get diff of staged changes
+    static std::string GetStagedDiff();
+
+    // Get simplified repository structure
+    static std::string GetRepositoryStructure();
+
+    // Get list of files with merge conflicts
+    static std::vector<std::string> GetConflicts();
+
+    // Get conflicted content of a file
+    static std::string GetConflictedContent(const std::string& file_path);
 };

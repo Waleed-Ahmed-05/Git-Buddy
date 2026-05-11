@@ -39,7 +39,7 @@ std::string AIIntegrationService::GenerateCommitMessage(const std::string& branc
         return "[ERROR] AI service not initialized. Please configure API key in settings.";
     }
 
-    if (!CheckInternetConnection())
+    if (!AIIntegrationService::CheckInternetConnection())
     {
         return "[ERROR] Internet connection not available. Please check your network connection.";
     }
@@ -63,7 +63,7 @@ std::string AIIntegrationService::GenerateDocumentation(const DocumentationOptio
         return "[ERROR] AI service not initialized. Please configure API key in settings.";
     }
 
-    if (!CheckInternetConnection())
+    if (!AIIntegrationService::CheckInternetConnection())
     {
         return "[ERROR] Internet connection not available. Please check your network connection.";
     }
@@ -110,6 +110,82 @@ std::string AIIntegrationService::GenerateDocumentation(const DocumentationOptio
 
         default:
             return "[ERROR] Unknown documentation type.";
+    }
+}
+
+std::string AIIntegrationService::GeneratePullRequest(const std::string& diff)
+{
+    try {
+        if (!g_ai_initialized) return "[ERROR] AI service not initialized.";
+        
+        std::string target_diff = diff;
+        if (target_diff.empty()) {
+            target_diff = GitChangeAnalyzer::GetStagedDiff();
+        }
+
+        if (target_diff.empty()) {
+            return "[INFO] No staged changes found to generate a Pull Request.";
+        }
+
+        return GeminiAI::Generate(GeminiAI::PromptType::PULL_REQUEST, target_diff);
+    } catch (...) {
+        return "[ERROR] System failure during PR generation.";
+    }
+}
+
+std::string AIIntegrationService::PerformCodeReview(const std::string& diff)
+{
+    try {
+        if (!g_ai_initialized) return "[ERROR] AI service not initialized.";
+
+        std::string target_diff = diff;
+        if (target_diff.empty()) {
+            target_diff = GitChangeAnalyzer::GetStagedDiff();
+        }
+
+        if (target_diff.empty()) {
+            return "[INFO] No staged changes found for code review.";
+        }
+
+        return GeminiAI::Generate(GeminiAI::PromptType::CODE_REVIEW, target_diff);
+    } catch (...) {
+        return "[ERROR] System failure during code review.";
+    }
+}
+
+std::string AIIntegrationService::ExplainRepository()
+{
+    if (!g_ai_initialized) return "[ERROR] AI service not initialized.";
+
+    std::string structure = GitChangeAnalyzer::GetRepositoryStructure();
+    if (structure.empty()) {
+        return "[ERROR] Could not retrieve repository structure.";
+    }
+
+    return GeminiAI::Generate(GeminiAI::PromptType::REPO_EXPLAINER, structure);
+}
+
+std::string AIIntegrationService::ResolveConflicts()
+{
+    try {
+        if (!g_ai_initialized) return "[ERROR] AI service not initialized.";
+
+        auto conflicts = GitChangeAnalyzer::GetConflicts();
+        if (conflicts.empty()) {
+            return "[INFO] No merge conflicts detected.";
+        }
+
+        std::string all_conflicts;
+        for (const auto& file : conflicts) {
+            all_conflicts += "File: " + file + "\n";
+            all_conflicts += GitChangeAnalyzer::GetConflictedContent(file) + "\n\n";
+        }
+
+        return GeminiAI::Generate(GeminiAI::PromptType::MERGE_CONFLICT, all_conflicts);
+    } catch (const std::exception& e) {
+        return "[CRITICAL ERROR] AI Resolver failed: " + std::string(e.what());
+    } catch (...) {
+        return "[CRITICAL ERROR] AI Resolver failed with an unknown system exception.";
     }
 }
 

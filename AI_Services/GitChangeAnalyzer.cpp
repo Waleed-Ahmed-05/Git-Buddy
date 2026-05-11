@@ -180,3 +180,81 @@ std::string GitChangeAnalyzer::GetCommitDiff(const std::string& commit_hash)
 
     return result;
 }
+
+std::string GitChangeAnalyzer::GetStagedDiff()
+{
+    system("git diff --cached > .git_staged_diff.txt 2>&1");
+
+    std::ifstream file(".git_staged_diff.txt");
+    std::string result;
+
+    if (file.is_open())
+    {
+        std::stringstream buffer;
+        buffer << file.rdbuf();
+        result = buffer.str();
+        file.close();
+        system("del .git_staged_diff.txt >nul 2>&1");
+    }
+
+    return result;
+}
+
+std::string GitChangeAnalyzer::GetRepositoryStructure()
+{
+    // Use git ls-tree for a clean structure
+    system("git ls-tree -r --name-only HEAD > .git_structure.txt 2>&1");
+
+    std::ifstream file(".git_structure.txt");
+    std::string result;
+
+    if (file.is_open())
+    {
+        std::stringstream buffer;
+        buffer << file.rdbuf();
+        result = buffer.str();
+        file.close();
+        system("del .git_structure.txt >nul 2>&1");
+    }
+
+    return result;
+}
+
+std::vector<std::string> GitChangeAnalyzer::GetConflicts()
+{
+    std::vector<std::string> files;
+    system("git diff --name-only --diff-filter=U > .git_conflicts.txt 2>&1");
+
+    std::ifstream file(".git_conflicts.txt");
+    if (file.is_open())
+    {
+        std::string line;
+        while (std::getline(file, line))
+        {
+            if (!line.empty() && line != " ")
+            {
+                files.push_back(line);
+            }
+        }
+        file.close();
+        system("del .git_conflicts.txt >nul 2>&1");
+    }
+
+    return files;
+}
+
+std::string GitChangeAnalyzer::GetConflictedContent(const std::string& file_path)
+{
+    std::ifstream file(file_path);
+    std::string result;
+
+    if (file.is_open())
+    {
+        std::stringstream buffer;
+        buffer << file.rdbuf();
+        result = buffer.str();
+        file.close();
+    }
+
+    return result;
+}

@@ -37,7 +37,9 @@ public:
 
                     if (SUCCEEDED(hr)) {
                         std::wstring wstr(pszFilePath);
-                        result = std::string(wstr.begin(), wstr.end());
+                        int size_needed = WideCharToMultiByte(CP_UTF8, 0, &wstr[0], (int)wstr.size(), NULL, 0, NULL, NULL);
+                        result.resize(size_needed);
+                        WideCharToMultiByte(CP_UTF8, 0, &wstr[0], (int)wstr.size(), &result[0], size_needed, NULL, NULL);
                         CoTaskMemFree(pszFilePath);
                     }
                     pItem->Release();
@@ -74,7 +76,9 @@ public:
                     hr = pItem->GetDisplayName(SIGDN_FILESYSPATH, &pszFilePath);
                     if (SUCCEEDED(hr)) {
                         std::wstring wstr(pszFilePath);
-                        result = std::string(wstr.begin(), wstr.end());
+                        int size_needed = WideCharToMultiByte(CP_UTF8, 0, &wstr[0], (int)wstr.size(), NULL, 0, NULL, NULL);
+                        result.resize(size_needed);
+                        WideCharToMultiByte(CP_UTF8, 0, &wstr[0], (int)wstr.size(), &result[0], size_needed, NULL, NULL);
                         CoTaskMemFree(pszFilePath);
                     }
                     pItem->Release();

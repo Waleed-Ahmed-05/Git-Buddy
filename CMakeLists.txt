@@ -43,6 +43,14 @@ set(AI_SERVICES_SOURCES
     AI_Services/AIIntegrationService.cpp
 )
 
+set(CORE_SOURCES
+    Core/AppState.cpp
+    Core/DatabaseService.cpp
+    Core/SecurityScanner.cpp
+    Core/AnalyticsService.cpp
+    ThirdParty/sqlite/sqlite3.c
+)
+
 # ============================================================================
 # Main Project Sources
 # ============================================================================
@@ -50,7 +58,7 @@ set(AI_SERVICES_SOURCES
 set(PROJECT_SOURCES
     GuiMain.cpp
     Views/Layout.cpp
-    Core/AppState.cpp
+    ${CORE_SOURCES}
 )
 
 # ============================================================================
@@ -73,6 +81,7 @@ target_include_directories(GitBuddy PRIVATE
     "${IMGUI_DIR}/backends"
     "${CMAKE_CURRENT_SOURCE_DIR}/AI_Services"
     "${CMAKE_CURRENT_SOURCE_DIR}/Assets"
+    "${CMAKE_CURRENT_SOURCE_DIR}/ThirdParty/sqlite"
 )
 
 # If nlohmann_json was found by find_package, link it
@@ -101,7 +110,9 @@ if(MSVC)
     # Remove the CMake-injected /MDd and replace with /MT (static CRT) for standalone builds
     foreach(flag_var
             CMAKE_CXX_FLAGS CMAKE_CXX_FLAGS_DEBUG CMAKE_CXX_FLAGS_RELEASE
-            CMAKE_CXX_FLAGS_MINSIZEREL CMAKE_CXX_FLAGS_RELWITHDEBINFO)
+            CMAKE_CXX_FLAGS_MINSIZEREL CMAKE_CXX_FLAGS_RELWITHDEBINFO
+            CMAKE_C_FLAGS CMAKE_C_FLAGS_DEBUG CMAKE_C_FLAGS_RELEASE
+            CMAKE_C_FLAGS_MINSIZEREL CMAKE_C_FLAGS_RELWITHDEBINFO)
         string(REPLACE "/MDd" "/MTd" ${flag_var} "${${flag_var}}")
         string(REPLACE "/MD"  "/MT"  ${flag_var} "${${flag_var}}")
     endforeach()
@@ -113,6 +124,9 @@ if(MSVC)
     target_compile_definitions(GitBuddy PRIVATE
         _CRT_SECURE_NO_WARNINGS
         _WINSOCK_DEPRECATED_NO_WARNINGS
+        SQLITE_API=
+        SQLITE_OMIT_LOAD_EXTENSION
+        SQLITE_THREADSAFE=1
     )
 
     # Standalone linker flags: no incremental linking, static runtime already handled above

@@ -85,7 +85,7 @@ void Layout::RenderSidebarTabs() {
     auto RenderNavButton = [&](const char* label, const char* symbol, int view_id) {
         bool selected = (g_state.selected_view == view_id);
         
-        static float anims[5] = {0,0,0,0,0};
+        static float anims[10] = {0,0,0,0,0,0,0,0,0,0};
         float& anim = anims[view_id];
         if (selected) anim = ImLerp(anim, 1.0f, ImGui::GetIO().DeltaTime * 10.0f);
         else anim = ImLerp(anim, 0.0f, ImGui::GetIO().DeltaTime * 10.0f);
@@ -121,4 +121,8 @@ void Layout::RenderSidebarTabs() {
     RenderNavButton("Settings", "[P]", 2);
     RenderNavButton("GitHub Setup", "[G]", 3);
     RenderNavButton("AI Engine", "[AI]", 4);
+    RenderNavButton("Git Intelligence", "[I]", 5);
+    RenderNavButton("Commit Graph", "[V]", 6);
+    RenderNavButton("Terminal", "[T]", 7);
+    RenderNavButton("Operation Logs", "[L]", 8);
 }

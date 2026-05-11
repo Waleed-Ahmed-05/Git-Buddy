@@ -170,6 +170,73 @@ std::string GeminiAI::SendRequest(const std::string& prompt)
     return last_error.empty() ? "[ERROR] All AI models failed." : last_error;
 }
 
+std::string GeminiAI::Generate(PromptType type, const std::string& context, const std::string& additional_info)
+{
+    std::string prompt;
+    switch (type)
+    {
+    case PromptType::COMMIT_MESSAGE:
+        prompt = "Analyze the following changes and generate a high-quality git commit message.\n"
+                 "Format: Use Conventional Commits (e.g., feat(auth): add login validation).\n"
+                 "Include a summary line, then a blank line, then a detailed description if relevant.\n"
+                 "Rules: Imperative mood, no period at end of summary.\n\n"
+                 "Changes:\n" + context + "\n" + (additional_info.empty() ? "" : "Additional Info: " + additional_info + "\n") +
+                 "Generate ONLY the message.";
+        break;
+
+    case PromptType::PULL_REQUEST:
+        prompt = "Generate a comprehensive Pull Request description based on the following diff.\n"
+                 "Sections to include:\n"
+                 "## Summary\n(Brief overview of the change)\n"
+                 "## Changes\n(Bullet points of specific modifications)\n"
+                 "## Breaking Changes\n(List any if found, else 'None')\n"
+                 "## Testing Instructions\n(How to verify these changes)\n"
+                 "## Screenshots Checklist\n(Reminder to add screenshots)\n\n"
+                 "Diff:\n" + context + "\n" + (additional_info.empty() ? "" : "Context: " + additional_info + "\n") +
+                 "Generate professional markdown output.";
+        break;
+
+    case PromptType::CODE_REVIEW:
+        prompt = "Perform a professional code review of the following diff.\n"
+                 "Focus on:\n"
+                 "1. Potential bugs or logical errors\n"
+                 "2. Security risks (secrets, SQL injection, etc.)\n"
+                 "3. Performance optimizations\n"
+                 "4. Readability and style\n"
+                 "5. TODOs or debug logs (console.log, etc.)\n\n"
+                 "Diff:\n" + context + "\n" +
+                 "Format: Markdown list of findings with severity (INFO/WARNING/CRITICAL).";
+        break;
+
+    case PromptType::MERGE_CONFLICT:
+        prompt = "Analyze the following git merge conflict and suggest a resolution.\n"
+                 "Context:\n" + context + "\n" +
+                 "Rules:\n"
+                 "1. Explain why the conflict occurred\n"
+                 "2. Suggest the safest way to merge the changes\n"
+                 "3. Provide the final resolved code block if possible\n\n"
+                 "Generate a helpful guide for the developer.";
+        break;
+
+    case PromptType::REPO_EXPLAINER:
+        prompt = "Analyze the following repository structure and explain its architecture.\n"
+                 "Structure:\n" + context + "\n" +
+                 "Include:\n"
+                 "1. Core modules and their purposes\n"
+                 "2. Entry points\n"
+                 "3. Data flow overview\n"
+                 "4. Tech stack (inferred)\n"
+                 "5. Recommendations for new developers\n\n"
+                 "Generate professional documentation.";
+        break;
+
+    default:
+        return "[ERROR] Unsupported prompt type.";
+    }
+
+    return SendRequest(prompt);
+}
+
 std::string GeminiAI::GenerateCommitMessage(const std::vector<std::string>& file_changes,
                                              const std::string& branch)
 {
@@ -194,6 +261,16 @@ std::string GeminiAI::GenerateCommitMessage(const std::vector<std::string>& file
         prompt += "Branch: " + branch + "\n";
 
     return SendRequest(prompt);
+}
+
+std::string GeminiAI::GeneratePullRequest(const std::string& diff)
+{
+    return Generate(PromptType::PULL_REQUEST, diff);
+}
+
+std::string GeminiAI::GenerateCodeReview(const std::string& diff)
+{
+    return Generate(PromptType::CODE_REVIEW, diff);
 }
 
 std::string GeminiAI::GenerateFullDocumentation(const std::string& file_path)

@@ -29,8 +29,20 @@ public:
     // Generate commit message from current changes
     static std::string GenerateCommitMessage(const std::string& branch = "");
 
-    // Generate documentation based on options
+    // Generate documentation using various options
     static std::string GenerateDocumentation(const DocumentationOptions& options);
+
+    // Generate pull request description from staged changes or specific branch
+    static std::string GeneratePullRequest(const std::string& diff = "");
+
+    // Perform code review on staged changes
+    static std::string PerformCodeReview(const std::string& diff = "");
+
+    // Explain repository architecture
+    static std::string ExplainRepository();
+
+    // Suggest resolutions for merge conflicts
+    static std::string ResolveConflicts();
 
     // Get status of initialization
     static bool IsInitialized();

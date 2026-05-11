@@ -3,6 +3,8 @@
 #include <vector>
 #include <atomic>
 #include <mutex>
+#include <map>
+#include "Types.h"
 
 struct AppSettings {
     bool auto_push_enabled = false;
@@ -18,19 +20,23 @@ struct AppSettings {
 };
 
 struct AppState {
-    // Selected view: 0 = start, 1 = repo parser, 2 = settings, 3 = configure github, 4 = AI features
-    int selected_view = 2; 
-
+    int selected_view = 2; // Default to Settings
     AppSettings settings;
     std::vector<std::string> github_credentials = std::vector<std::string>(5);
 
     std::atomic<bool> termination_status{true};
-    bool automation_running = false;
+    std::atomic<bool> automation_running{false};
+
+    // Tracking for Intelligence tasks
+    std::atomic<bool> is_analyzing_branch{false};
+    std::atomic<bool> is_finding_hotspots{false};
+    std::atomic<bool> is_scanning_security{false};
+    std::atomic<bool> is_simulating{false};
 
     // Log Redirection
     std::mutex log_mutex;
     std::string console_logs;
-    
+
     // UI Buffers for inputs
     char commit_message_buf[512] = "";
     
@@ -47,7 +53,7 @@ struct AppState {
     char gc_repo[128] = "";
     char gc_token[128] = "";
 
-    // UI States — populated at runtime by GitQuery, never hardcoded
+    // UI States
     std::string current_repo = "";
     std::string current_branch = "";
     std::string pr_number = "";
@@ -87,7 +93,17 @@ struct AppState {
     char doc_save_path[512] = "";
     char commit_hash[256] = "";
     std::string generated_doc_preview = "";
+    std::string ai_pr_description = "";
+    std::string ai_code_review = "";
+    std::string ai_repo_explanation = "";
+    std::string ai_conflict_resolution = "";
     bool force_branch_refresh = false;
+
+    // Intelligence & Security Data
+    std::vector<SecretFinding> security_findings;
+    std::vector<FileHotspot> hotspots;
+    BranchHealth current_branch_health;
+    std::string command_simulation_output;
 
     // Feedback System
     std::string toast_message = "";
@@ -100,7 +116,14 @@ struct AppState {
 
     void SetToast(const std::string& message) {
         toast_message = message;
-        toast_timer = 3.0f; 
+        toast_timer = 4.0f;
+    }
+
+    void LogToConsole(const std::string& message, const std::string& type = "INFO") {
+        std::lock_guard<std::mutex> lk(log_mutex);
+        std::string prefix = "[" + type + "] ";
+        if (type == "CMD") prefix = "> ";
+        console_logs += prefix + message + "\n";
     }
 
     void ApplyTheme();

@@ -15,13 +15,18 @@
 #include "Views/AutomationView.h"
 #include "Views/RepoParserView.h"
 #include "Views/AIView.h"
+#include "Views/IntelligenceView.h"
+#include "Views/CommitGraphView.h"
+#include "Views/TerminalView.h"
 #include "Views/GithubConfigView.h"
+#include "Views/LogView.h"
 #include "Views/Dialogs.h"
 
 #include "Utilities/Settings.h"
 #include "Utilities/Installation_And_Configuration.h"
 #include "Utilities/GitQuery.h"
 #include "Assets/UbuntuFont.h"
+#include "Core/DatabaseService.h"
 
 // Forward declarations
 LRESULT WINAPI WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
@@ -90,6 +95,10 @@ void RenderMainUI() {
         case 2: { static SettingsView v; v.Render(); break; }
         case 3: { static GithubConfigView v; v.Render(); break; }
         case 4: { static AIView v; v.Render(); break; }
+        case 5: { static IntelligenceView v; v.Render(); break; }
+        case 6: { static CommitGraphView v; v.Render(); break; }
+        case 7: { static TerminalView v; v.Render(); break; }
+        case 8: { static LogView v; v.Render(); break; }
     }
     ImGui::End();
 
@@ -129,6 +138,8 @@ int main(int, char**)
 {
     // Initialize COM for file dialogs
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+
+    DatabaseService::Initialize();
 
     WNDCLASSEX wc = { sizeof(WNDCLASSEX), CS_CLASSDC, WndProc, 0L, 0L, GetModuleHandle(nullptr), nullptr, nullptr, nullptr, nullptr, _T("GitBuddy"), nullptr };
     ::RegisterClassEx(&wc);
@@ -222,6 +233,8 @@ end:
     CleanupDeviceD3D();
     ::DestroyWindow(hwnd);
     ::UnregisterClass(wc.lpszClassName, wc.hInstance);
+    
+    DatabaseService::Shutdown();
     CoUninitialize();
 
     return 0;
