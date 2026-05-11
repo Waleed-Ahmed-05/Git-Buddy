@@ -9,7 +9,7 @@
 
 **The Dream Tool for Lazy Devs** - Automate Git workflows, eliminate manual sync headaches, and focus on what matters: **coding**! 💻✨
 
-[📥 Download Latest Release](#installation) • [📖 Documentation](#usage) • [🐛 Report Issues](https://github.com/LP-Gangster/Git-Buddy/issues)
+[📥 Download Latest Release]([#installation](https://github.com/Waleed-Ahmed-05/Git-Buddy/releases/download/v1.0.0/Main.exe)) • [📖 Documentation](#usage) • [🐛 Report Issues](https://github.com/LP-Gangster/Git-Buddy/issues)
 
 ---
 
