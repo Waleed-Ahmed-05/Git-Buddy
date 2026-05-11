@@ -57,9 +57,9 @@ class Sparsing
         {
             if(!CMD::Check_Network_Connection())
             {
-                if(!CMD::Is_Repository_Valid(Github_Credentials[1], Github_Credentials[0]))
+                if(CMD::Is_Repository_Valid(Github_Credentials[1], Github_Credentials[0]))
                 {
-                    if(!CMD::Is_PWD_Valid(Github_Credentials[2]))
+                    if(CMD::Is_PWD_Valid(Github_Credentials[2]))
                     {
                         Git::Clone_Branch_History(Github_Credentials[1], Github_Credentials[0]);
                         Git::Initiate_Checkout(Github_Credentials[0], Github_Credentials[3], Github_Credentials[4]);

@@ -188,7 +188,9 @@ class CMD
 
         static bool Is_PWD_Valid(string PWD)
         {
-            return system(("cd " + PWD + " > nul 2>&1").c_str());
+            if (PWD.empty() || PWD == "Choose a checkout directory") return false;
+            // system() returns 0 on success. !0 is true.
+            return system(("cd /d \"" + PWD + "\" > nul 2>&1").c_str()) == 0;
         }
 
         static void Generate_Copy(string PWD, string Time_Stamp)
@@ -213,6 +215,10 @@ class CMD
 
         static void Move_Checkout(string Repository_Name, string PWD)
         {
-            system(("robocopy \"" + Repository_Name + "\" \"" + PWD + "\\" + Repository_Name + "\" /MIR /MOVE").c_str());
+            // Robocopy handles path joining better if we avoid double backslashes at the end
+            string dest = PWD;
+            if (!dest.empty() && (dest.back() == '\\' || dest.back() == '/')) dest.pop_back();
+            
+            system(("robocopy \"" + Repository_Name + "\" \"" + dest + "\\" + Repository_Name + "\" /MIR /MOVE /NFL /NDL /NJH /NJS > nul 2>&1").c_str());
         }
 };

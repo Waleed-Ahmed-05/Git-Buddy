@@ -3,6 +3,7 @@
 #include "Utilities/Menus_And_Add_ons.h"
 #include "Local_Copy_Generation.h"
 #include "Core/AppState.h"
+#include "AI_Services/AIIntegrationService.h"
 
 using namespace std;
 
@@ -59,7 +60,16 @@ class Automation
                     {
                         Git::Pull(PullBranch);
                         Git::Add_All();
-                        Git::Commit(settings.commit_message);
+
+                        // ---- AI COMMIT MESSAGE LOGIC ----
+                        string finalMsg = settings.commit_message;
+                        if (g_state.ai_initialized && strlen(g_state.ai_api_key) > 0) {
+                            string aiMsg = AIIntegrationService::GenerateCommitMessage(Branch);
+                            if (!aiMsg.empty() && aiMsg.find("[ERROR]") == string::npos) {
+                                finalMsg = aiMsg;
+                            }
+                        }
+                        Git::Commit(finalMsg);
 
                         if(settings.lcg_with_push && !settings.lcg_enabled)
                         {
@@ -73,7 +83,16 @@ class Automation
                     else if(settings.auto_push_enabled && !settings.instant_pull_enabled)
                     {
                         Git::Add_All();
-                        Git::Commit(settings.commit_message);
+
+                        // ---- AI COMMIT MESSAGE LOGIC ----
+                        string finalMsg = settings.commit_message;
+                        if (g_state.ai_initialized && strlen(g_state.ai_api_key) > 0) {
+                            string aiMsg = AIIntegrationService::GenerateCommitMessage(Branch);
+                            if (!aiMsg.empty() && aiMsg.find("[ERROR]") == string::npos) {
+                                finalMsg = aiMsg;
+                            }
+                        }
+                        Git::Commit(finalMsg);
 
                         if(settings.lcg_with_push && !settings.lcg_enabled)
                         {
