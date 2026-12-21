@@ -1,0 +1,15 @@
+#pragma once
+
+#include <iostream>
+#include <vector>
+using namespace std;
+
+struct Menu
+{
+    string Heading;
+    vector<string> Options;
+};
+
+extern vector<Menu> Menus;
+
+string Load_Menus(string File_Name);
