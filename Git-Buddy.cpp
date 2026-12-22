@@ -2,15 +2,15 @@
 
 int main()
 {
-    cout << Load_Menus("Menus.txt");
+    Animator(Load_Menus("Menus.txt"), 50);
 
     for(int i = 0; i < Menus.size(); i++)
     {
-        cout << Menus[i].Heading << "\n";
+        Animator(Menus[i].Heading, 50);
 
         for(int j = 0; j < Menus[i].Options.size(); j++)
         {
-            cout << Menus[i].Options[j] << "\n";
+            Animator(Menus[i].Options[j], 50);
         }
     }
 }

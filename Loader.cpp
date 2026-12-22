@@ -1,5 +1,9 @@
 #include "Loader.h"
 #include <fstream>
+#include <thread>
+#include <chrono>
+
+using namespace chrono_literals;
 
 vector<Menu> Menus;
 
@@ -36,4 +40,13 @@ string Load_Menus(string File_Name)
     }
 
     return "Menus loacted and processed.\n";
+}
+
+void Animator(string Statement, int Duration)
+{
+    for(int i = 0; i < Statement.length(); i++)
+    {
+        cout << Statement[i];
+        this_thread::sleep_for(chrono::milliseconds(Duration));
+    }
 }
