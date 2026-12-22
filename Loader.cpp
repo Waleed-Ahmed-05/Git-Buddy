@@ -3,8 +3,6 @@
 #include <thread>
 #include <chrono>
 
-using namespace chrono_literals;
-
 vector<Menu> Menus;
 
 string Load_Menus(string File_Name)
