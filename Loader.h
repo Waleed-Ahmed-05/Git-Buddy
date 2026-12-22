@@ -6,6 +6,7 @@ using namespace std;
 
 struct Menu
 {
+    string Codex;
     string Heading;
     vector<string> Options;
 };

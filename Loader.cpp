@@ -10,7 +10,7 @@ vector<Menu> Menus;
 string Load_Menus(string File_Name)
 {
     string Line;
-    bool Status = false;
+    bool Heading_Status = false, Codex_Status = false;
 
     ifstream file(File_Name);
 
@@ -26,13 +26,21 @@ string Load_Menus(string File_Name)
         if(Line[0] == '-')
         {
             Menus.push_back(M);
-            Status = false;
+            Codex_Status = false;
+            Heading_Status = false;
+            M.Options.clear();
             continue;
         }
-        else if(!Status)
+        else if(!Codex_Status)
+        {
+            M.Codex = Line;
+            Codex_Status = true;
+            continue;
+        }
+        else if(!Heading_Status)
         {
             M.Heading = Line;
-            Status = true;
+            Heading_Status = true;
             continue;
         }
 
