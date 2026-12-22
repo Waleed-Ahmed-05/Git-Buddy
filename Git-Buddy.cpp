@@ -2,7 +2,10 @@
 
 int main()
 {
+    Animator(Load_Dialogues("Dialogues.txt"), 50);
+    cout << "\n";
     Animator(Load_Menus("Menus.txt"), 50);
+    cout << "\n";
 
     for(int i = 0; i < Menus.size(); i++)
     {
@@ -18,5 +21,4 @@ int main()
             cout << "\n";
         }
     }
-    
 }

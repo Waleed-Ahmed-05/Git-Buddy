@@ -14,4 +14,6 @@ struct Menu
 extern vector<Menu> Menus;
 
 string Load_Menus(string File_Name);
+string Load_Dialogues(string File_Name);
+
 void Animator(string Statement, int Duration);
