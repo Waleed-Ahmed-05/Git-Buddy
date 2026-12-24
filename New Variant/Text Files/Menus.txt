@@ -1,16 +1,13 @@
-1
 [Main Menu]
 1. Configure GitHub
 2. Exit
 -------------------------------------------------------------
-1.1
 [Setup GitHub]
 Enter your GitHub Email: 
 Enter your GitHub Username: 
 Enter the Repository Name: 
 Provide your Token (Type 'None' if you don't have any): 
 -------------------------------------------------------------
-1.1.1
 [Credential Confirmation]
 Do you want to re-enter the credentials: 
 -------------------------------------------------------------

@@ -1,4 +1,5 @@
 #include "Header Files/Loader.h"
+#include "Header Files/Setup.h"
 
 int main()
 {
@@ -7,9 +8,10 @@ int main()
     Animator(Load_Menus("Text Files/Menus.txt"), 50);
     cout << "\n";
 
+    // Configure_Github(Menus);
+
     for(int i = 0; i < Menus.size(); i++)
     {
-        cout << "Code: "<< Menus[i].Codex << "\n";
         cout << "Heading: ";
         Animator(Menus[i].Heading, 50);
         cout << "\n";

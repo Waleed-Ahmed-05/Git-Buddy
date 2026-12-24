@@ -51,7 +51,7 @@ string Load_Dialogues(string File_Name)
 string Load_Menus(string File_Name)
 {
     string Line;
-    bool Heading_Status = false, Codex_Status = false;
+    bool Heading_Status = false;
 
     ifstream File(File_Name);
 
@@ -67,15 +67,8 @@ string Load_Menus(string File_Name)
         if(Line[0] == '-')
         {
             Menus.push_back(M);
-            Codex_Status = false;
             Heading_Status = false;
             M.Options.clear();
-            continue;
-        }
-        else if(!Codex_Status)
-        {
-            M.Codex = Line;
-            Codex_Status = true;
             continue;
         }
         else if(!Heading_Status)
