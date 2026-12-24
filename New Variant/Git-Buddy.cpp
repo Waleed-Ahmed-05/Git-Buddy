@@ -1,10 +1,10 @@
-#include "Loader.h"
+#include "Header Files/Loader.h"
 
 int main()
 {
-    Animator(Load_Dialogues("Dialogues.txt"), 50);
+    Animator(Load_Dialogues("Text Files/Dialogues.txt"), 50);
     cout << "\n";
-    Animator(Load_Menus("Menus.txt"), 50);
+    Animator(Load_Menus("Text Files/Menus.txt"), 50);
     cout << "\n";
 
     for(int i = 0; i < Menus.size(); i++)
