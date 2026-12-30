@@ -2,11 +2,11 @@
 #include "Header Files/Setup.h"
 #include "Header Files/Command-Hub.h"
 
-void Data_Loader(string D, string M)
+void Data_Loader(string Dialogues_Path, string Menus_Path)
 {
-    Animator(Load_Dialogues(D), 50);
+    Animator(Load_Dialogues(Dialogues_Path), 50);
     cout << endl;
-    Animator(Load_Menus(M), 50);
+    Animator(Load_Menus(Menus_Path), 50);
     cout << endl;
 }
 
