@@ -10,7 +10,7 @@ void Data_Loader(string Dialogues_Path, string Menus_Path)
     cout << endl;
 }
 
-int Load_UI(int Menu_Number, bool Animation_Mode, int Animation_Time)
+int Load_UI(vector<Menu> Menus, int Menu_Number, bool Animation_Mode, int Animation_Time)
 {
     int Choice = 0;
 
@@ -84,7 +84,7 @@ int main()
 
     while(true)
     {
-        string Choice = Menus[0].Options[Load_UI(0, true, 50)];
+        string Choice = Menus[0].Options[Load_UI(Menus, 0, true, 50)];
         
         if(Choice == "Configure GitHub")
         {
