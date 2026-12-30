@@ -2,7 +2,15 @@
 #include "Header Files/Setup.h"
 #include "Header Files/Command-Hub.h"
 
-int Load_UI(int Menu_Number, string Mode, int Animation_Time)
+void Data_Loader(string D, string M)
+{
+    Animator(Load_Dialogues(D), 50);
+    cout << endl;
+    Animator(Load_Menus(M), 50);
+    cout << endl;
+}
+
+int Load_UI(int Menu_Number, bool Animation_Mode, int Animation_Time)
 {
     int Choice = 0;
 
@@ -10,13 +18,13 @@ int Load_UI(int Menu_Number, string Mode, int Animation_Time)
     {
         Clear_Screen();
 
-        if(Mode == "NO_ANIM")
-        {
-            cout << Menus[Menu_Number].Heading;
-        }
-        else if(Mode == "WITH_ANIM")
+        if(Animation_Mode == true)
         {
             Animator(Menus[Menu_Number].Heading, Animation_Time);
+        }
+        else
+        {
+            cout << Menus[Menu_Number].Heading;
         }
         
         cout << endl << endl;
@@ -32,19 +40,21 @@ int Load_UI(int Menu_Number, string Mode, int Animation_Time)
                 cout << "   ";
             }
 
-            if(Mode == "NO_ANIM")
-            {
-                cout << Menus[Menu_Number].Options[i];
-            }
-            else if(Mode == "WITH_ANIM")
+            cout << i + 1 << ". ";
+
+            if(Animation_Mode == true)
             {
                 Animator(Menus[Menu_Number].Options[i], Animation_Time);
+            }
+            else
+            {
+                cout << Menus[Menu_Number].Options[i];
             }
 
             cout << endl;
         }
 
-        Mode = "NO_ANIM";
+        Animation_Mode = false;
         int Input_Key = _getch();
 
         if(Input_Key == 0 || Input_Key == 224)
@@ -53,11 +63,11 @@ int Load_UI(int Menu_Number, string Mode, int Animation_Time)
 
             if(Input_Key == 72 && Choice > 0)
             {
-                Choice = Choice - 1;
+                Choice--;
             }
-            else if(Input_Key == 80 && Choice < Menus[Menu_Number].Options.size())
+            else if(Input_Key == 80 && Choice < Menus[Menu_Number].Options.size() - 1)
             {
-                Choice = Choice + 1;
+                Choice++;
             }
         }
         else if(Input_Key == 13)
@@ -69,10 +79,26 @@ int Load_UI(int Menu_Number, string Mode, int Animation_Time)
 
 int main()
 {
-    Animator(Load_Dialogues("Text Files/Dialogues.txt"), 50);
-    cout << "\n";
-    Animator(Load_Menus("Text Files/Menus.txt"), 50);
-    cout << "\n";
+    Data_Loader("Text Files/Dialogues.txt", "Text Files/Menus.txt");
+
+    while(true)
+    {
+        string Choice = Menus[0].Options[Load_UI(0, true, 50)];
+        
+        if(Choice == "Configure GitHub")
+        {
+            Provide_GitHub_Credentials(Menus);
+        }
+        else if(Choice == "Exit")
+        {
+            break;
+        }
+        else
+        {
+            cout << endl << Menus[0].Heading << " does contain the definition at the moment.";
+            _getch();
+        }
+    }
 
     // for(int i = 0; i < Menus.size(); i++)
     // {
@@ -87,8 +113,4 @@ int main()
     //         cout << "\n";
     //     }
     // }
-    
-    // Provide_GitHub_Credentials(Menus);
-
-    cout << Load_UI(0, "WITH_ANIM", 50);
 }

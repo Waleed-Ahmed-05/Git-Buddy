@@ -1,6 +1,6 @@
 [Main Menu]
-1. Configure GitHub
-2. Exit
+Configure GitHub
+Exit
 -------------------------------------------------------------
 [Setup GitHub]
 Enter your GitHub Email: 
