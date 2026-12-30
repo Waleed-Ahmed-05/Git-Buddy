@@ -3,12 +3,6 @@
 #include <thread>
 #include <chrono>
 
-struct Dialogue
-{
-    string Heading;
-    vector<string> Options;
-};
-
 vector<Menu> Menus;
 vector<Dialogue> Dialogues;
 

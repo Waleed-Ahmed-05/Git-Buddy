@@ -8,8 +8,6 @@ int main()
     Animator(Load_Menus("Text Files/Menus.txt"), 50);
     cout << "\n";
 
-    // Configure_Github(Menus);
-
     for(int i = 0; i < Menus.size(); i++)
     {
         cout << "Heading: ";
@@ -23,4 +21,6 @@ int main()
             cout << "\n";
         }
     }
+    
+    Provide_GitHub_Credentials(Menus);
 }

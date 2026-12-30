@@ -2,4 +2,12 @@
 
 #include "Loader.h"
 
-void Configure_Github(vector<Menu> Menus);
+struct GitHub_Credentials
+{
+    string Email;
+    string Username;
+    string Repository;
+    string Token;
+};
+
+void Provide_GitHub_Credentials(vector<Menu> Menus);

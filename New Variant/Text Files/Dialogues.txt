@@ -2,3 +2,6 @@
 Unable to load menus.
 Menus loacted and processed.
 -------------------------------------------------------------
+[Invalid Data Entry]
+The data entry you just provided is invalid.
+-------------------------------------------------------------
