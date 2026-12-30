@@ -79,7 +79,8 @@ int Load_UI(int Menu_Number, bool Animation_Mode, int Animation_Time)
 
 int main()
 {
-    Data_Loader("Text Files/Dialogues.txt", "Text Files/Menus.txt");
+    Data_Loader("Text Files/Dialogues.txt", 
+                "Text Files/Menus.txt");
 
     while(true)
     {
@@ -95,7 +96,9 @@ int main()
         }
         else
         {
-            cout << endl << Menus[0].Heading << " does contain the definition at the moment.";
+            cout << endl;
+            Animator(Menus[0].Heading, 50);
+            Animator(" does contain the selected definition at the moment.", 50);
             _getch();
         }
     }
